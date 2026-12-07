@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# Variáveis de ambiente: nunca versionar (repositório público). Só o .env.example.
+.env
+.env*
+!.env.example
+
+# Vercel CLI
+.vercel
