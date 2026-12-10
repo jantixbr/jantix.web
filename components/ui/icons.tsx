@@ -284,3 +284,15 @@ export function MenuIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function ScaleIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
+      <path d="M5 20h14" />
+      <path d="M6 16h12l-1.5-8h-9Z" />
+      <path d="M12 12v.01" />
+      <path d="M9 5h6" />
+      <path d="M12 5v3" />
+    </svg>
+  );
+}

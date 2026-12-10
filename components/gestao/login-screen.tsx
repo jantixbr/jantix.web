@@ -14,6 +14,7 @@ import { MeEstablishment } from "@/lib/api/types/me";
 import { MeService } from "@/lib/services/MeService";
 import { AuthService } from "@/lib/services/AuthService";
 import { PAIRED_COOKIE } from "@/lib/session/cookies";
+import { homeFor } from "@/lib/session/home";
 
 import { PairPanel, PinPanel } from "./pin-panel";
 import { greeting, useNow } from "@/lib/time";
@@ -49,8 +50,8 @@ export function LoginScreen() {
   // Já entrou e tem casa escolhida: segue para a gestão.
   useEffect(() => {
     if (isReady && session?.establishmentId && !choices) {
-      // Quem entra pelo PIN no computador do caixa cai direto no Caixa.
-      const home = session.kind === "staff" && session.permissions.includes("cash.operate") ? "/caixa" : "/inicio";
+      // Pelo PIN: o caixa cai no Caixa e quem só pesa, na Pesagem; o aparelho pode ter página própria (lib/session/home).
+      const home = homeFor(session.kind, session.permissions);
       router.replace(params.get("next") ? next : home);
     }
   }, [choices, isReady, next, params, router, session]);

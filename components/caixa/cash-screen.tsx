@@ -8,7 +8,7 @@ import { Card, PageHeader } from "@/components/gestao/app-shell";
 import { useSession } from "@/components/session/session-provider";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { CheckIcon, LockIcon, SearchIcon } from "@/components/ui/icons";
+import { CheckIcon, LockIcon, SearchIcon, XIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { parseApiError } from "@/lib/api/parseApiError";
 import { PaymentMethod } from "@/lib/api/types/cash";
@@ -21,6 +21,7 @@ import { FloorService } from "@/lib/services/FloorService";
 import { useNow } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
+import { CancelItemDialog, useCanCancelItems } from "./cancel-item-dialog";
 import { cashKeys, MethodPicker, MoneyField, Toggle, useAcceptedMethods, useCurrentSession } from "./shared";
 
 /** "2 × Espetinho de carne", "Prato no quilo (0,540 kg)". */
@@ -206,6 +207,8 @@ function TabPanel({ tabId, onPaid }: { tabId: string; onPaid: (message: string) 
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [received, setReceived] = useState("");
   const [panel, setPanel] = useState<"none" | "discount" | "lost">("none");
+  const [canceling, setCanceling] = useState<Tab["items"][number] | null>(null);
+  const canCancel = useCanCancelItems();
 
   useEffect(() => {
     if (!method && methods.length > 0) setMethod(methods[0]);
@@ -260,6 +263,7 @@ function TabPanel({ tabId, onPaid }: { tabId: string; onPaid: (message: string) 
               <th className="px-3 py-2">Item</th>
               <th className="px-3 py-2">Hora</th>
               <th className="px-3 py-2 text-right">Valor</th>
+              {canCancel && <th className="w-12 px-1 py-2"><span className="sr-only">Cancelar</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -268,10 +272,18 @@ function TabPanel({ tabId, onPaid }: { tabId: string; onPaid: (message: string) 
                 <td className="px-3 py-3">{itemLabel(item)}</td>
                 <td className="px-3 py-3 text-gray-700">{formatTime(item.createdAt)}</td>
                 <td className="px-3 py-3 text-right">{formatMoney(item.totalCents)}</td>
+                {canCancel && (
+                  <td className="px-1 py-1 text-right">
+                    <button type="button" onClick={() => setCanceling(item)} aria-label={`Cancelar ${itemLabel(item)}`} title="Cancelar item"
+                      className="inline-flex size-10 items-center justify-center rounded-lg text-gray-700 hover:bg-support-red/10 hover:text-support-tomato">
+                      <XIcon className="size-4" />
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
             {items.length === 0 && (
-              <tr><td colSpan={3} className="px-3 py-4 text-center text-gray-700">Nenhum item lançado.</td></tr>
+              <tr><td colSpan={canCancel ? 4 : 3} className="px-3 py-4 text-center text-gray-700">Nenhum item lançado.</td></tr>
             )}
           </tbody>
         </table></div>
@@ -308,6 +320,14 @@ function TabPanel({ tabId, onPaid }: { tabId: string; onPaid: (message: string) 
           )}
         </div>
         {panel === "discount" && <DiscountForm tab={t} needsPin={!can(Permissions.Discount)} onDone={(data) => { refresh(data); setPanel("none"); }} />}
+        {canceling && (
+          <CancelItemDialog
+            itemId={canceling.id}
+            description={`Comanda ${t.comandaNumber} · ${itemLabel(canceling)} · ${formatMoney(canceling.totalCents)}`}
+            onClose={() => setCanceling(null)}
+            onDone={(data) => { refresh(data); setCanceling(null); }}
+          />
+        )}
         {panel === "lost" && <LostComanda tab={t} fee={settings.data?.lostComandaFeeCents ?? 0} onDone={(data) => { refresh(data); setPanel("none"); }} onCancel={() => setPanel("none")} />}
       </Card>
 

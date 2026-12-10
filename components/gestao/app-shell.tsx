@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { Logo } from "@/components/logo";
 import { useSession } from "@/components/session/session-provider";
 import { TvStatus } from "@/components/tv/tv-status";
-import { BanknoteIcon, BoxIcon, CardIcon, ChartIcon, HomeIcon, ListIcon, LogOutIcon, ReceiptIcon, SettingsIcon, ShieldIcon, TrendIcon, UserCogIcon, UsersIcon } from "@/components/ui/icons";
+import { BanknoteIcon, BoxIcon, CardIcon, ChartIcon, HomeIcon, ListIcon, LogOutIcon, ReceiptIcon, ScaleIcon, SettingsIcon, ShieldIcon, TrendIcon, UserCogIcon, UsersIcon } from "@/components/ui/icons";
 import { Permissions } from "@/lib/api/types/session";
 import { MeService } from "@/lib/services/MeService";
 
@@ -21,12 +21,13 @@ import { cn } from "@/lib/utils";
 /**
  * Menu lateral grafite (05-caixa.md). Cada função vê só o que pode (RG-02). Os itens entram aqui
  * conforme as telas ficam prontas. Lote 3: Estoque (com entrada e produção), Financeiro e Equipe. Lote 4: Assinatura.
- * Lote 6: Cardápio, Relatórios e Auditoria.
+ * Lote 6: Cardápio, Relatórios e Auditoria. Pesagem no balcão (tablet ao lado da balança, PS-01 a PS-08).
  */
 const NAV = [
   { href: "/inicio", label: "Início", icon: HomeIcon, permissions: [] },
   { href: "/comandas", label: "Comandas", icon: ReceiptIcon, permissions: [Permissions.CashOperate, Permissions.ReportsView] },
   { href: "/caixa", label: "Caixa", icon: BanknoteIcon, permissions: [Permissions.CashOperate] },
+  { href: "/pesagem", label: "Pesagem", icon: ScaleIcon, permissions: [Permissions.Weighing] },
   { href: "/cardapio", label: "Cardápio", icon: ListIcon, permissions: [Permissions.MenuManage] },
   { href: "/estoque", label: "Estoque", icon: BoxIcon, permissions: [Permissions.StockView, Permissions.StockMove, Permissions.StockManage] },
   { href: "/financeiro", label: "Financeiro", icon: ChartIcon, permissions: [Permissions.FinanceManage] },

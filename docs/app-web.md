@@ -36,6 +36,24 @@ que fica em memória.
 o rewrite do Next não repassa WebSocket). O hub só avisa (`changed`); a tela busca o estado pela API.
 Com o hub de pé, o polling de apoio roda a cada 30 s; sem ele, a cada 5 s, e a tela mostra "Atualizando a cada 5 s".
 
+## Pesagem no balcão
+
+`/pesagem` (permissão `floor.weighing`), para o tablet ao lado da balança. A balança já desconta o prato; não há
+integração com ela.
+
+- O atendente digita o número da comanda que o cliente mostra e o peso do visor (os dígitos entram pela direita, como
+  na balança: 5, 4, 0 → 0,540 kg). O teclado na tela e o teclado físico funcionam (Enter avança e lança).
+- A comanda é consultada enquanto se digita (`GET /floor/comandas/{n}/tab`): aberta, livre (a conta abre com a
+  pesagem, se a pessoa puder abrir conta) ou inexistente.
+- O valor vem do preço do quilo do produto de pesagem (Configurações › Salão) e serve para conferir com o visor.
+- Lança com `POST /floor/comandas/{n}/weighings`, tara zero. O caixa recebe pelo hub (`tab`).
+- Últimas pesagens deste aparelho (localStorage, 16 h) e as pesagens da comanda consultada, com "Cancelar".
+- "Abrir este aparelho direto na Pesagem" guarda a página inicial do aparelho (`lib/session/home.ts`). Sem ela, pelo PIN:
+  quem opera o caixa cai no Caixa; quem só pesa, na Pesagem.
+
+Cancelamento de item (`components/caixa/cancel-item-dialog.tsx`, `POST /floor/items/{id}/cancel`): motivo obrigatório,
+vai para a auditoria. Sem `floor.items.cancel`, pede o PIN de quem tem. Usado na Pesagem e no extrato do Caixa.
+
 ## Telas grandes
 
 - `/tv/parear`: digita o código de 6 dígitos gerado em Configurações → Aparelhos (vale 10 min).
@@ -52,5 +70,6 @@ Com o hub de pé, o polling de apoio roda a cada 30 s; sem ele, a cada 5 s, e a 
 |---|---|
 | 1 (feito) | Login do dono, escolha do estabelecimento, Início, Configurações (telas grandes e aparelhos), TVs e pareamento |
 | 2 | Caixa: computador do caixa pareado com PIN (AS-34), comandas, turno, pagamento, dividir, histórico |
+| 7 | Pesagem no balcão (tablet ao lado da balança) e cancelamento de item no web |
 | 3 | Cardápio, estoque (produção ES-28+), compras, financeiro, relatórios, equipe |
 | 4 | Assinatura, cadastro, esqueci minha senha |

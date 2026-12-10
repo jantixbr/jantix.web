@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { PAIRED_COOKIE, SIGNED_COOKIE } from "@/lib/session/cookies";
 
 /** Rotas da gestão (route group `app/(gestao)/(painel)`). */
-const PROTECTED_PREFIXES = ["/inicio", "/caixa", "/comandas", "/configuracoes", "/configuracao-inicial", "/estoque", "/financeiro", "/equipe", "/assinatura", "/cardapio", "/relatorios", "/auditoria"];
+const PROTECTED_PREFIXES = ["/inicio", "/caixa", "/pesagem", "/comandas", "/configuracoes", "/configuracao-inicial", "/estoque", "/financeiro", "/equipe", "/assinatura", "/cardapio", "/relatorios", "/auditoria"];
 
 function startsWithAny(pathname: string, prefixes: string[]) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

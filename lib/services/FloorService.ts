@@ -3,7 +3,7 @@ import { ApiResult } from "@/lib/api/types/ApiResult";
 import { ListResponse } from "@/lib/api/types/common";
 import { ComandaLayout, ItemStatus, ReadyBoard, Station, StationQueue, Tab, TabHistory } from "@/lib/api/types/floor";
 
-/** Salão: o que as telas grandes usam (fila da estação e painel do cliente). */
+/** Salão: telas grandes (fila da estação e painel do cliente), caixa e pesagem. */
 export class FloorService extends Service {
   static stations() {
     return this.request(() => this.client.get<ApiResult<ListResponse<Station>>>("/floor/stations"));
@@ -63,6 +63,26 @@ export class FloorService extends Service {
   /** CX-18: comanda perdida (taxa das configurações; a comanda fica bloqueada ao fechar). */
   static lostComanda(tabId: string) {
     return this.request(() => this.client.post<ApiResult<Tab>>(`/floor/tabs/${tabId}/lost-comanda`));
+  }
+
+  /** Conta aberta da comanda pelo número. Livre: erro NoOpenTab; número que não existe: ComandaNotFound. */
+  static tabByComanda(number: number) {
+    return this.request(() => this.client.get<ApiResult<Tab>>(`/floor/comandas/${number}/tab`));
+  }
+
+  /**
+   * PS-01: pesagem pelo número da comanda (abre a conta se a comanda estiver livre).
+   * O peso é o que a balança mostra, já sem o prato: vai com tara zero.
+   */
+  static weighOnComanda(number: number, productId: string, weightGrams: number) {
+    return this.request(() =>
+      this.client.post<ApiResult<Tab>>(`/floor/comandas/${number}/weighings`, { productId, grossWeightGrams: weightGrams, tareGrams: 0, tableId: null }),
+    );
+  }
+
+  /** Cancela um item com motivo (vai para a auditoria). Sem a permissão de cancelar, o PIN de quem tem. */
+  static cancelItem(itemId: string, reason: string, approverPin: string | null) {
+    return this.request(() => this.client.post<ApiResult<Tab>>(`/floor/items/${itemId}/cancel`, { reason, approverPin }));
   }
 
   /** CX-34: só o Admin reabre, com motivo. */
