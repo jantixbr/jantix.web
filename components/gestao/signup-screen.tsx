@@ -173,7 +173,7 @@ export function SignUpScreen() {
     return (
       <Shell>
         <div className="flex flex-col gap-4">
-          <h1 className="font-display text-4xl leading-tight">Conta criada!</h1>
+          <h1 className="font-display text-3xl leading-tight sm:text-4xl">Conta criada!</h1>
           <Notice tone="warning">
             Não deu para guardar a forma de pagamento: {paymentError} Você está no teste grátis e pode escolher outra forma em Assinatura.
           </Notice>

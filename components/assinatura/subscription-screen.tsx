@@ -66,16 +66,16 @@ export function SubscriptionScreen() {
       {subscription.isLoading && <p className="text-gray-700">Carregando…</p>}
 
       {s && (
-        <div className="grid max-w-6xl grid-cols-[1fr_380px] items-start gap-6">
+        <div className="grid max-w-6xl items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex flex-col gap-6">
             <Card className="flex flex-col gap-5">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-semibold text-gray-700">Plano</p>
                   <p className="font-display text-3xl">{s.planName}</p>
                   <p className="text-gray-700">{formatMoney(s.priceCents)} por mês · tudo incluso</p>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <span className={cn("inline-flex rounded-full px-3 py-1.5 text-sm font-bold", STATUS_TONE[s.status])}>{SUBSCRIPTION_LABELS[s.status]}</span>
                   {s.statusChangedAt && <p className="mt-1 text-sm text-gray-700">desde {date(s.statusChangedAt)}</p>}
                 </div>
@@ -87,7 +87,7 @@ export function SubscriptionScreen() {
                 </Notice>
               )}
 
-              <dl className="grid grid-cols-3 gap-4 border-t border-gray-400 pt-5">
+              <dl className="grid gap-4 border-t sm:grid-cols-3 border-gray-400 pt-5">
                 <div>
                   <dt className="text-sm text-gray-700">{s.status === "trialing" ? "Teste termina em" : s.cancelAtPeriodEnd ? "Termina em" : "Próxima cobrança"}</dt>
                   <dd className="font-display text-2xl">{date(s.status === "trialing" ? s.trialEndsAt ?? s.currentPeriodEnd : s.currentPeriodEnd)}</dd>
@@ -118,7 +118,7 @@ export function SubscriptionScreen() {
             <Card className="p-0">
               <h2 className="p-5 pb-3 font-display text-xl">Histórico de pagamentos</h2>
               {invoices.error && <Notice tone="error" className="mx-5 mb-5">{parseApiError(invoices.error).firstMessage()}</Notice>}
-              <table className="w-full text-sm">
+              <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
                 <thead>
                   <tr className="border-y border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
                     <th className="px-5 py-3 font-semibold">Mês</th>
@@ -150,7 +150,7 @@ export function SubscriptionScreen() {
                     <tr><td colSpan={6} className="px-5 py-6 text-gray-700">Nenhuma cobrança ainda. No teste de 14 dias não se paga nada.</td></tr>
                   )}
                 </tbody>
-              </table>
+              </table></div>
             </Card>
           </div>
 

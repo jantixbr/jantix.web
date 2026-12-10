@@ -99,7 +99,7 @@ export function StaffForm({ memberId }: { memberId?: string }) {
         <Card className="flex max-w-xl flex-col items-center gap-4 py-10 text-center">
           <span className="flex size-14 items-center justify-center rounded-full bg-support-green/10 text-support-green"><CheckIcon className="size-7" /></span>
           <p className="text-lg">Passe o PIN para <strong>{created.member.name}</strong>. É com ele que a pessoa entra no celular ou no caixa.</p>
-          {created.pin && <p className="font-display text-6xl tracking-[0.3em]" aria-label={`PIN ${created.pin.split("").join(" ")}`}>{created.pin}</p>}
+          {created.pin && <p className="font-display text-5xl tracking-[0.3em] sm:text-6xl" aria-label={`PIN ${created.pin.split("").join(" ")}`}>{created.pin}</p>}
           <p className="text-sm text-gray-700">O PIN não aparece de novo. Se a pessoa esquecer, gere outro na edição.</p>
           <div className="flex gap-3">
             <Button variant="secondary" onClick={() => { setCreated(null); setPin(null); setName(""); setPhone(""); suggest.reset(); }}>Adicionar outro</Button>
@@ -123,14 +123,14 @@ export function StaffForm({ memberId }: { memberId?: string }) {
       {memberId && staff.isSuccess && !member && <Notice tone="error">Funcionário não encontrado.</Notice>}
 
       <form onSubmit={submit} className="flex max-w-3xl flex-col gap-6">
-        <Card className="grid grid-cols-2 gap-4">
+        <Card className="grid gap-4 sm:grid-cols-2">
           <Field label="Nome" hint="É o que aparece na tela de entrada do app." value={name} onChange={(e) => setName(e.target.value)} maxLength={120} error={fields.name} autoFocus={!memberId} />
           <Field label="WhatsApp" type="tel" placeholder="(62) 99999-8888" value={phone} onChange={(e) => setPhone(e.target.value)} error={fields.phone} />
         </Card>
 
         <Card>
           <h2 className="mb-4 font-display text-xl">Função</h2>
-          <div role="radiogroup" aria-label="Função" className="grid grid-cols-3 gap-3">
+          <div role="radiogroup" aria-label="Função" className="grid gap-3 sm:grid-cols-3">
             {ROLES.map((r) => (
               <button key={r.role} type="button" role="radio" aria-checked={role === r.role} onClick={() => setRole(r.role)}
                 className={cn("flex flex-col items-start gap-1 rounded-xl p-4 text-left ring-1 ring-inset ring-gray-450",
@@ -160,7 +160,7 @@ export function StaffForm({ memberId }: { memberId?: string }) {
         </Card>
 
         {memberId && (
-          <Card className="flex items-center justify-between gap-4">
+          <Card className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl">Situação</h2>
               <p className="text-sm text-gray-700">Folga não bloqueia o PIN. Inativo bloqueia na hora, sem apagar o que a pessoa lançou.</p>

@@ -119,7 +119,7 @@ export function AuditScreen() {
         title="Auditoria"
         description="Tudo o que mexe em dinheiro ou estoque fora do normal fica registrado aqui, com quem fez e o motivo. Ninguém apaga."
         actions={
-          <div role="radiogroup" aria-label="Período" className="flex rounded-xl bg-white p-1 ring-1 ring-inset ring-gray-450">
+          <div role="radiogroup" aria-label="Período" className="flex max-w-full overflow-x-auto rounded-xl bg-white p-1 ring-1 ring-inset ring-gray-450">
             {PERIODS.map((p) => (
               <button key={p.key} type="button" role="radio" aria-checked={period === p.key} onClick={() => setPeriod(p.key)}
                 className={cn("h-10 rounded-lg px-4 text-sm font-semibold", period === p.key ? "bg-black-800 text-white" : "hover:bg-gray-200")}>
@@ -131,8 +131,8 @@ export function AuditScreen() {
       />
 
       <Card className="p-0">
-        <div className="flex flex-wrap items-end justify-between gap-4 p-5">
-          <SelectField label="Tipo de registro" value={action} onChange={(v) => setAction(v as AuditAction | "")} className="w-72">
+        <div className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
+          <SelectField label="Tipo de registro" value={action} onChange={(v) => setAction(v as AuditAction | "")} className="w-full sm:w-72">
             <option value="">Todos</option>
             {(Object.keys(AUDIT_LABELS) as AuditAction[]).map((a) => <option key={a} value={a}>{AUDIT_LABELS[a]}</option>)}
           </SelectField>
@@ -144,7 +144,7 @@ export function AuditScreen() {
 
         {list.error && <Notice tone="error" className="mx-5 mb-5">{parseApiError(list.error).firstMessage()}</Notice>}
 
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
           <thead>
             <tr className="border-y border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
               <th className="px-5 py-3 font-semibold">Quando</th>
@@ -178,7 +178,7 @@ export function AuditScreen() {
               );
             })}
           </tbody>
-        </table>
+        </table></div>
         {list.data && list.data.items.length >= LIMIT && (
           <p className="border-t border-gray-400 px-5 py-3 text-sm text-gray-700">Mostrando os {LIMIT} registros mais recentes. Escolha um período menor ou um tipo para ver os outros.</p>
         )}

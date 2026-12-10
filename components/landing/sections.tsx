@@ -152,7 +152,7 @@ export function Pricing() {
 export function Faq() {
   return (
     <section id="duvidas" className="py-24 sm:py-28">
-      <Container className="grid gap-12 lg:grid-cols-[1fr_2fr]">
+      <Container className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_2fr]">
         <div className="flex flex-col gap-3.5">
           <Eyebrow>Dúvidas</Eyebrow>
           <SectionTitle>Perguntas frequentes</SectionTitle>

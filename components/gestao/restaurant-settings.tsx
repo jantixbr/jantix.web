@@ -88,7 +88,7 @@ export function RestaurantSettings({ onSaved, submitLabel = "Salvar" }: { onSave
     <form onSubmit={submit}>
       <Card className="flex flex-col gap-5">
         <h2 className="font-display text-xl">Restaurante</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Nome" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} error={fields.tradeName} />
           <Field label="CNPJ ou CPF" inputMode="numeric" value={document} onChange={(e) => setDocument(e.target.value)} error={fields.document} hint="Só os números." />
         </div>
@@ -96,7 +96,7 @@ export function RestaurantSettings({ onSaved, submitLabel = "Salvar" }: { onSave
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-semibold">Horário de funcionamento</legend>
           {rows.map((row, day) => (
-            <div key={day} className="grid grid-cols-[140px_auto_1fr] items-center gap-4">
+            <div key={day} className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[140px_auto_1fr]">
               <label className="flex items-center gap-2.5 font-semibold">
                 <input type="checkbox" checked={row.open} onChange={(e) => setRow(day, { open: e.target.checked })} className="size-5 accent-black-800" />
                 {DAYS[day]}
@@ -112,7 +112,7 @@ export function RestaurantSettings({ onSaved, submitLabel = "Salvar" }: { onSave
               ) : (
                 <span className="text-sm text-gray-700">Fechado</span>
               )}
-              <span />
+              <span className="hidden sm:block" />
             </div>
           ))}
           {fields.openingHours && <p className="text-sm text-support-red">{fields.openingHours}</p>}

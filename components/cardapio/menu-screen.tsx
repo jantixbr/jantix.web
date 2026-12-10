@@ -100,12 +100,12 @@ export function MenuScreen() {
 
       {menu.error && <Notice tone="error" className="mb-6">{parseApiError(menu.error).firstMessage()}</Notice>}
 
-      <div className="grid grid-cols-[minmax(0,1fr)_480px] items-start gap-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_480px]">
         <Card className="p-0">
-          <div className="flex flex-col gap-4 p-5">
-            <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-4 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="font-display text-xl">Itens</h2>
-              <label className="flex h-11 w-64 items-center gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
+              <label className="flex h-11 w-full items-center sm:w-64 gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
                 <SearchIcon className="size-4 text-gray-700" />
                 <span className="sr-only">Buscar item</span>
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar item" className="w-full bg-transparent focus:outline-none" />
@@ -122,7 +122,7 @@ export function MenuScreen() {
               ))}
             </div>
           </div>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
             <thead>
               <tr className="border-y border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
                 <th className="px-5 py-3 font-semibold">Item</th>
@@ -157,11 +157,12 @@ export function MenuScreen() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </Card>
 
-        <div className="sticky top-6">
+        <div className={cn("xl:sticky xl:top-6", selected && "max-xl:fixed max-xl:inset-0 max-xl:z-50 max-xl:overflow-y-auto max-xl:bg-black-900/50 max-xl:p-3 max-xl:sm:p-8")}>
           {selected ? (
+            <div className="mx-auto max-w-2xl">
             <ItemEditor
               key={selected === "new" ? `new-${category}` : selected}
               product={current}
@@ -173,8 +174,9 @@ export function MenuScreen() {
               onClose={() => { setDirty(false); setSelected(null); }}
               onCreated={(id) => { setDirty(false); setSelected(id); }}
             />
+            </div>
           ) : (
-            <Card className="flex flex-col gap-3 bg-gray-200 ring-0">
+            <Card className="hidden flex-col gap-3 bg-gray-200 ring-0 xl:flex">
               <h2 className="font-display text-lg">Escolha um item para editar</h2>
               <p className="text-sm text-gray-700">
                 Mudança de preço vale para os próximos pedidos; o que já foi lançado não muda. Cada mudança fica registrada na auditoria.

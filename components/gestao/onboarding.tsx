@@ -72,7 +72,7 @@ export function Onboarding() {
         actions={<Link href="/inicio" className="inline-flex h-12 items-center rounded-xl px-4 font-semibold hover:bg-gray-200">Continuar depois</Link>}
       />
 
-      <ol className="mb-8 grid max-w-4xl grid-cols-5 gap-2" aria-label="Passos">
+      <ol className="mb-8 grid max-w-4xl grid-cols-5 gap-1 sm:gap-2" aria-label="Passos">
         {STEPS.map((label, i) => {
           const n = i + 1;
           const state = n < step ? "done" : n === step ? "current" : "todo";
@@ -81,9 +81,9 @@ export function Onboarding() {
               <button type="button" onClick={() => go(n)} aria-current={state === "current" ? "step" : undefined}
                 className="flex w-full flex-col gap-2 text-left">
                 <span className={cn("h-1.5 rounded-full", state === "todo" ? "bg-gray-450" : "bg-black-800")} />
-                <span className={cn("text-sm", state === "current" ? "font-bold" : "text-gray-700")}>
+                <span className={cn("text-xs sm:text-sm", state === "current" ? "font-bold" : "text-gray-700")}>
                   {state === "done" && <CheckIcon className="mr-1 inline size-3.5 text-support-green" />}
-                  {n}. {label}
+                  {n}.<span className={cn(state !== "current" && "max-sm:sr-only")}> {label}</span>
                 </span>
               </button>
             </li>
@@ -212,7 +212,7 @@ function StockStep({ onDone }: { onDone: () => void }) {
           <p className="text-sm text-gray-700">Quanto tem hoje de cada item. Deixe em branco o que não quiser controlar agora.</p>
         </div>
         {items.error && <Notice tone="error">{parseApiError(items.error).firstMessage()}</Notice>}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+        <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           {(items.data?.items ?? []).map((item) => (
             <div key={item.id} className="flex items-center justify-between gap-3">
               <span className="text-sm font-semibold">
@@ -269,7 +269,7 @@ function TeamStep({ onDone, finishing }: { onDone: () => void; finishing: boolea
             <h2 className="font-display text-xl">Equipe</h2>
             <p className="text-sm text-gray-700">Cada pessoa entra no celular ou no caixa com o próprio PIN. Anote e passe para ela.</p>
           </div>
-          <div className="grid grid-cols-[1fr_200px_200px_auto] items-end gap-3">
+          <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_200px_200px_auto]">
             <Field label="Nome" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
             <Field label="WhatsApp" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(62) 99999-8888" />
             <SelectField label="Função" value={role} onChange={setRole}>

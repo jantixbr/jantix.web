@@ -73,24 +73,24 @@ export function StockScreen() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-3 gap-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Kpi label="Itens cadastrados" value={summary.data ? String(summary.data.items) : "…"} hint={summary.data ? `${formatMoney(summary.data.stockValueCents)} em estoque pelo custo médio` : undefined} />
         <Kpi label="Abaixo do mínimo" value={summary.data ? String(summary.data.low) : "…"} tone={summary.data?.low ? "danger" : "default"} hint={summary.data?.low ? "Já estão na lista de compras" : "Tudo em ordem"} />
         <Kpi label="Baixas do dia" value={summary.data ? String(summary.data.outToday) : "…"} hint={summary.data?.lossTodayCents ? `Perdas: ${formatMoney(summary.data.lossTodayCents)}` : "Vendas, consumo e perdas de hoje"} />
       </div>
 
-      <div className="grid grid-cols-[1fr_320px] gap-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-0">
-          <div className="flex items-center justify-between gap-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
             <h2 className="font-display text-xl">Produtos e insumos</h2>
-            <label className="flex h-11 w-64 items-center gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
+            <label className="flex h-11 w-full items-center sm:w-64 gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
               <SearchIcon className="size-4 text-gray-700" />
               <span className="sr-only">Buscar item</span>
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar item" className="w-full bg-transparent focus:outline-none" />
             </label>
           </div>
           {items.error && <Notice tone="error" className="mx-5 mb-5">{parseApiError(items.error).firstMessage()}</Notice>}
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
             <thead>
               <tr className="border-y border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
                 <th className="px-5 py-3 font-semibold">Item</th>
@@ -143,7 +143,7 @@ export function StockScreen() {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         </Card>
 
         <div className="flex flex-col gap-6">
@@ -225,7 +225,7 @@ function AdjustDialog({ item, canManage, onClose }: { item: StockItem; canManage
   return (
     <Dialog title={`Ajustar ${item.name}`} description={`Tem ${formatQty(item.currentQuantity, item.unit)} no sistema.`} onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <div role="radiogroup" aria-label="Tipo de ajuste" className="grid grid-cols-3 gap-2">
+        <div role="radiogroup" aria-label="Tipo de ajuste" className="grid gap-2 sm:grid-cols-3">
           {kinds.map((k) => (
             <button
               key={k.key}
@@ -306,7 +306,7 @@ function ItemDialog({ item, items, onClose }: { item: StockItem | null; items: S
     <Dialog title={item ? `Editar ${item.name}` : "Novo item de estoque"} onClose={onClose} className="max-w-xl">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Field label="Nome" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={fields.name} />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <SelectField label="Categoria" value={group} onChange={(v) => setGroup(v as StockGroup)}>
             {(Object.keys(GROUP_LABELS) as StockGroup[]).map((g) => <option key={g} value={g}>{GROUP_LABELS[g]}</option>)}
           </SelectField>
@@ -316,11 +316,11 @@ function ItemDialog({ item, items, onClose }: { item: StockItem | null; items: S
             <option value="l">Litro (L)</option>
           </SelectField>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <QtyField id="it-min" label="Estoque mínimo" value={min} onChange={setMin} unit={UNIT_LABELS[unit]} hint="Abaixo disso, entra na lista." />
           <QtyField id="it-par" label="Estoque ideal" value={par} onChange={setPar} unit={UNIT_LABELS[unit]} hint="A lista sugere voltar a este nível." />
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <SelectField label="Onde comprar" value={where} onChange={(v) => setWhere(v as WhereToBuy | "")}>
             <option value="">Não definido</option>
             {(Object.keys(WHERE_LABELS) as WhereToBuy[]).map((w) => <option key={w} value={w}>{WHERE_LABELS[w]}</option>)}
@@ -334,7 +334,7 @@ function ItemDialog({ item, items, onClose }: { item: StockItem | null; items: S
             Feito na casa (ex.: espetinho montado aqui)
           </label>
           {homemade && (
-            <div className="mt-4 grid grid-cols-2 gap-4">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <SelectField label="Feito com" value={sourceId} onChange={setSourceId}>
                 <option value="">Escolha a matéria-prima</option>
                 {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

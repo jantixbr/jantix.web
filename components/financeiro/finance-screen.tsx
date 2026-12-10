@@ -85,7 +85,7 @@ export function FinanceScreen() {
         description={`${greeting(now)}${session?.firstName ? `, ${session.firstName}` : ""}! Entradas do caixa e saídas da casa, no mesmo lugar.`}
         actions={
           <div className="flex items-center gap-3">
-            <div role="radiogroup" aria-label="Período" className="flex rounded-xl bg-white p-1 ring-1 ring-inset ring-gray-450">
+            <div role="radiogroup" aria-label="Período" className="flex max-w-full overflow-x-auto rounded-xl bg-white p-1 ring-1 ring-inset ring-gray-450">
               {PERIODS.map((p) => (
                 <button key={p.key} type="button" role="radio" aria-checked={period === p.key} onClick={() => setPeriod(p.key)}
                   className={cn("h-10 rounded-lg px-4 text-sm font-semibold", period === p.key ? "bg-black-800 text-white" : "hover:bg-gray-200")}>
@@ -106,7 +106,7 @@ export function FinanceScreen() {
       {canReports && (
         <>
           {/* FN-02 */}
-          <div className="mb-6 grid grid-cols-4 gap-4">
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi label="Faturamento" value={sales ? formatMoney(sales.totalCents) : "…"} tone={changeTone(revenueChange)}
               hint={sales && before.data ? formatChange(revenueChange, previous.versus) : undefined} />
             <Kpi label="Comandas fechadas" value={sales ? String(sales.closedTabs) : "…"}
@@ -116,7 +116,7 @@ export function FinanceScreen() {
               hint={data?.pendingExpenseCents ? `${formatMoney(data.pendingExpenseCents)} ainda a pagar` : "Despesas e compras"} />
           </div>
 
-          <div className="mb-6 grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start gap-6">
+          <div className="mb-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             {/* FN-03 */}
             <Card>
               <div className="mb-4 flex items-baseline justify-between gap-4">
@@ -139,7 +139,7 @@ export function FinanceScreen() {
         </>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start gap-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <Card className="p-0">
         <h2 className="p-5 pb-3 font-display text-xl">Entradas e saídas</h2>
         <ul>

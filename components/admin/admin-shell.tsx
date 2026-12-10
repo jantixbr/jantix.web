@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { Logo } from "@/components/logo";
 import { useSession } from "@/components/session/session-provider";
 import { TvStatus } from "@/components/tv/tv-status";
+import { SideLayout, sideLinkClass } from "@/components/ui/side-layout";
 import { CardIcon, ChartIcon, HomeIcon, LockIcon, LogOutIcon } from "@/components/ui/icons";
 import { SubscriptionStatus, SUBSCRIPTION_LABELS } from "@/lib/api/types/billing";
 import { adminKeys, AdminService } from "@/lib/services/AdminService";
@@ -42,39 +43,56 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return <TvStatus loading />;
   }
 
+  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+
   return (
-    <div className="grid min-h-dvh grid-cols-[232px_1fr] bg-gray-100">
-      <aside className="sticky top-0 flex h-dvh flex-col gap-8 bg-black-800 px-4 py-6 text-white">
+    <SideLayout
+      brand={
         <div className="flex items-center gap-2 px-2">
           <Logo variant="dark" className="h-8 w-auto" />
-          <span className="rounded-md bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-black-900">Admin</span>
+          <AdminTag />
         </div>
+      }
+      mobileBrand={
+        <div className="flex items-center gap-2">
+          <Logo className="h-7 w-auto" />
+          <AdminTag />
+        </div>
+      }
+      title={NAV.find((item) => isActive(item.href))?.label}
+      nav={
         <nav className="flex flex-1 flex-col gap-1" aria-label="Administração">
           {NAV.map((item) => {
-            const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+            const active = isActive(item.href);
             return (
-              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
-                className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold", active ? "bg-black-700 text-white" : "text-gray-550 hover:bg-black-700 hover:text-white")}>
+              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={sideLinkClass(active)}>
                 <item.icon className={cn("size-5", active && "text-signal-400")} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
+      }
+      footer={
         <div className="flex items-center gap-3 rounded-xl bg-black-700 px-3 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{session.firstName}</p>
             <p className="truncate text-xs text-gray-550">Equipe Jantix</p>
           </div>
           <button type="button" onClick={() => signOut().then(() => router.replace("/admin/entrar"))} aria-label="Sair" title="Sair"
-            className="rounded-lg p-2 text-gray-550 hover:bg-black-600 hover:text-white">
+            className="flex size-11 items-center justify-center rounded-lg text-gray-550 hover:bg-black-600 hover:text-white">
             <LogOutIcon className="size-5" />
           </button>
         </div>
-      </aside>
-      <main className="min-w-0 px-10 py-8">{children}</main>
-    </div>
+      }
+    >
+      {children}
+    </SideLayout>
   );
+}
+
+function AdminTag() {
+  return <span className="rounded-md bg-signal-500 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-black-900">Admin</span>;
 }
 
 const STATUS_TONE: Record<SubscriptionStatus, string> = {

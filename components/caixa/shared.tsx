@@ -51,7 +51,7 @@ const ICONS: Record<PaymentMethod, (props: { className?: string }) => React.JSX.
 /** Formas de pagamento como botões grandes (CX-05). */
 export function MethodPicker({ methods, value, onChange, size = "lg" }: { methods: PaymentMethod[]; value: PaymentMethod | null; onChange: (m: PaymentMethod) => void; size?: "lg" | "md" }) {
   return (
-    <div role="radiogroup" aria-label="Forma de pagamento" className={cn("grid gap-3", methods.length > 4 ? "grid-cols-5" : "grid-cols-4")}>
+    <div role="radiogroup" aria-label="Forma de pagamento" className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3", methods.length > 4 ? "md:grid-cols-5" : "md:grid-cols-4")}>
       {methods.map((method) => {
         const Icon = ICONS[method];
         const active = value === method;

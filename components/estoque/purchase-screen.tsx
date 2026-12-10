@@ -129,10 +129,10 @@ export function PurchaseScreen() {
         </Notice>
       )}
 
-      <form onSubmit={submit} className="grid grid-cols-[1fr_320px] items-start gap-6">
+      <form onSubmit={submit} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-6">
-          <Card className="grid grid-cols-2 gap-4">
-            <h2 className="col-span-2 font-display text-xl">Dados da compra</h2>
+          <Card className="grid gap-4 sm:grid-cols-2">
+            <h2 className="font-display sm:col-span-2 text-xl">Dados da compra</h2>
             <SelectField label="Fornecedor" value={supplierId} onChange={setSupplierId}>
               <option value="">Sem fornecedor</option>
               {(suppliers.data?.items ?? []).filter((s) => s.active).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -144,15 +144,15 @@ export function PurchaseScreen() {
                 className="h-12 rounded-xl border border-gray-450 bg-white px-4 focus:border-black-800 focus:outline-none" />
             </div>
             {supplierId === "new" && (
-              <div className="col-span-2 flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <label htmlFor="new-supplier" className="text-sm font-semibold">Nome do fornecedor novo</label>
                 <input id="new-supplier" value={newSupplier} onChange={(e) => setNewSupplier(e.target.value)} maxLength={120} autoFocus
                   className="h-12 rounded-xl border border-gray-450 bg-white px-4 focus:border-black-800 focus:outline-none" />
               </div>
             )}
-            <div className="col-span-2 flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
               <span className="text-sm font-semibold">Forma de pagamento</span>
-              <div role="radiogroup" aria-label="Forma de pagamento" className="grid grid-cols-5 gap-2">
+              <div role="radiogroup" aria-label="Forma de pagamento" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
                 {METHODS.map((m) => (
                   <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)}
                     className={cn("h-11 rounded-xl font-semibold ring-1 ring-inset ring-gray-450", method === m ? "bg-black-800 text-white ring-black-800" : "bg-white hover:bg-gray-200")}>
@@ -164,7 +164,7 @@ export function PurchaseScreen() {
           </Card>
 
           <Card className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-xl">Itens comprados</h2>
               <Button type="button" variant="secondary" loading={pull.isPending} onClick={() => pull.mutate()}>
                 <ListIcon className="size-4" /> Puxar da lista de compras
@@ -176,22 +176,22 @@ export function PurchaseScreen() {
             {lines.map((line, index) => {
               const item = byId.get(line.stockItemId);
               return (
-                <div key={line.key} className="grid grid-cols-[1fr_150px_170px_110px_36px] items-end gap-3 border-t border-gray-400 pt-4">
-                  <SelectField label="Item" value={line.stockItemId} onChange={(v) => update(line.key, { stockItemId: v })}>
+                <div key={line.key} className="grid grid-cols-2 items-end gap-3 border-t md:grid-cols-[minmax(0,1fr)_150px_170px_110px_36px] border-gray-400 pt-4">
+                  <SelectField className="col-span-2 md:col-span-1" label="Item" value={line.stockItemId} onChange={(v) => update(line.key, { stockItemId: v })}>
                     <option value="">Escolha</option>
                     {stock.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
                   </SelectField>
                   <QtyField id={`q-${line.key}`} label="Quantidade" value={line.quantity} onChange={(v) => update(line.key, { quantity: v })} unit={item ? UNIT_LABELS[item.unit] : undefined} />
                   <MoneyField id={`p-${line.key}`} label={item ? `Preço por ${UNIT_LABELS[item.unit]}` : "Preço"} value={line.price} onChange={(v) => update(line.key, { price: v })} />
-                  <div className="flex h-12 flex-col justify-center text-right">
+                  <div className="flex h-12 flex-col justify-center md:text-right">
                     <span className="text-xs text-gray-700">Total</span>
                     <span className="font-semibold tabular-nums">{formatMoney(totals[index])}</span>
                   </div>
                   <button type="button" onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))} aria-label="Tirar item"
-                    className="mb-1.5 rounded-lg p-1.5 text-gray-700 hover:bg-gray-200">
+                    className="mb-0.5 justify-self-end rounded-lg p-2 text-gray-700 hover:bg-gray-200 md:mb-1.5 md:justify-self-auto md:p-1.5">
                     <XIcon className="size-5" />
                   </button>
-                  {item && <p className="col-span-5 -mt-1 text-xs text-gray-700">Tem {formatQty(item.currentQuantity, item.unit)} · custo médio {formatMoney(item.avgCostCents)}</p>}
+                  {item && <p className="col-span-2 -mt-1 text-xs md:col-span-5 text-gray-700">Tem {formatQty(item.currentQuantity, item.unit)} · custo médio {formatMoney(item.avgCostCents)}</p>}
                 </div>
               );
             })}
@@ -202,7 +202,7 @@ export function PurchaseScreen() {
           </Card>
         </div>
 
-        <Card className="sticky top-8 flex flex-col gap-4">
+        <Card className="flex flex-col gap-4 xl:sticky xl:top-8">
           <h2 className="font-display text-xl">Resumo</h2>
           <div className="flex items-baseline justify-between">
             <span className="text-gray-700">{lines.length} {lines.length === 1 ? "item" : "itens"}</span>

@@ -96,7 +96,7 @@ export function ExpenseScreen() {
         }
       />
 
-      <div className="grid grid-cols-[1fr_360px] items-start gap-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <form onSubmit={submit}>
           <Card className="flex flex-col gap-6">
             <div className="flex flex-col items-center gap-2 rounded-2xl bg-gray-200 py-8">
@@ -105,13 +105,13 @@ export function ExpenseScreen() {
                 <span className="font-display text-3xl text-gray-700">R$</span>
                 <input id="amount" inputMode="decimal" autoFocus value={amount} placeholder="0,00"
                   onChange={(e) => setAmount(e.target.value.replace(/[^\d,.]/g, ""))}
-                  className="w-72 bg-transparent font-display text-6xl tabular-nums placeholder:text-gray-450 focus:outline-none" />
+                  className="w-48 min-w-0 bg-transparent font-display text-5xl sm:w-72 sm:text-6xl tabular-nums placeholder:text-gray-450 focus:outline-none" />
               </div>
             </div>
 
             <fieldset>
               <legend className="mb-2 text-sm font-semibold">Tipo de despesa</legend>
-              <div role="radiogroup" aria-label="Tipo de despesa" className="grid grid-cols-4 gap-2">
+              <div role="radiogroup" aria-label="Tipo de despesa" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {types.map((c) => (
                   <button key={c.id} type="button" role="radio" aria-checked={categoryId === c.id} onClick={() => setCategoryId(c.id)}
                     className={cn("h-14 rounded-xl px-2 text-sm font-semibold ring-1 ring-inset ring-gray-450",
@@ -123,7 +123,7 @@ export function ExpenseScreen() {
               {categories.error && <Notice tone="error" className="mt-2">{parseApiError(categories.error).firstMessage()}</Notice>}
             </fieldset>
 
-            <div className="grid grid-cols-[1fr_200px] gap-4">
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
               <Field label="Descrição" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={160} placeholder={category ? category.name : "Ex.: conta de luz de novembro"} />
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="expense-date" className="text-sm font-semibold">Data</label>
@@ -133,14 +133,14 @@ export function ExpenseScreen() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-semibold">Forma de pagamento</span>
                 <span className="flex items-center gap-2 text-sm">
                   <Toggle checked={!paid} onChange={(v) => setPaid(!v)} label="Ainda não paguei" /> Ainda não paguei
                 </span>
               </div>
               {paid && (
-                <div role="radiogroup" aria-label="Forma de pagamento" className="grid grid-cols-6 gap-2">
+                <div role="radiogroup" aria-label="Forma de pagamento" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
                   {METHODS.map((m) => (
                     <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)}
                       className={cn("h-12 rounded-xl px-2 text-sm font-semibold leading-tight ring-1 ring-inset ring-gray-450",

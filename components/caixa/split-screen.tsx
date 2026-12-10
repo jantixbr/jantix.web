@@ -90,9 +90,9 @@ export function SplitScreen({ tabId }: { tabId: string }) {
   return (
     <>
       <PageHeader title="Dividir a conta" actions={back} />
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_300px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <Card className="flex flex-col gap-5">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <h2 className="font-display text-2xl">Comanda {t.comandaNumber} · {formatMoney(total)}</h2>
             {mode === "equal" && paidParts > 0 && (
               <span className="rounded-full bg-support-green/10 px-3 py-1 text-sm font-semibold text-support-green">

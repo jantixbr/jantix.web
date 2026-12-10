@@ -13,6 +13,7 @@ import { Permissions } from "@/lib/api/types/session";
 import { MeService } from "@/lib/services/MeService";
 
 import { SubscriptionNotice } from "@/components/assinatura/subscription-notice";
+import { SideLayout, sideLinkClass } from "@/components/ui/side-layout";
 
 import { roleLabel } from "./pin-panel";
 import { cn } from "@/lib/utils";
@@ -56,29 +57,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <TvStatus loading />;
   }
 
+  const items = NAV.filter((item) => item.permissions.length === 0 || item.permissions.some((p) => can(p)));
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   return (
-    <div className="grid min-h-dvh grid-cols-[248px_1fr] bg-gray-100">
-      <aside className="sticky top-0 flex h-dvh flex-col gap-8 bg-black-800 px-4 py-6 text-white">
-        <Logo variant="dark" className="ml-2 h-8 w-auto self-start" />
+    <SideLayout
+      brand={<Logo variant="dark" className="ml-2 h-8 w-auto" />}
+      mobileBrand={<Logo className="h-7 w-auto" />}
+      title={items.find((item) => isActive(item.href))?.label}
+      nav={
         <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-1">
-          {NAV.filter((item) => item.permissions.length === 0 || item.permissions.some((p) => can(p))).map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          {items.map((item) => {
+            const active = isActive(item.href);
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
-                  active ? "bg-black-700 text-white" : "text-gray-550 hover:bg-black-700 hover:text-white",
-                )}
-              >
+              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={sideLinkClass(active)}>
                 <item.icon className={cn("size-5", active && "text-signal-400")} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
+      }
+      footer={
         <div className="flex items-center gap-3 rounded-xl bg-black-700 px-3 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{me.data?.establishment?.tradeName ?? "…"}</p>
@@ -90,37 +90,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => signOut().then(() => router.replace("/entrar"))}
-            className="rounded-lg p-2 text-gray-550 hover:bg-black-600 hover:text-white"
+            className="flex size-11 items-center justify-center rounded-lg text-gray-550 hover:bg-black-600 hover:text-white"
             aria-label={isStaff ? "Trocar de usuário" : "Sair da conta"}
             title={isStaff ? "Trocar de usuário" : "Sair da conta"}
           >
             {isStaff ? <UsersIcon className="size-5" /> : <LogOutIcon className="size-5" />}
           </button>
         </div>
-      </aside>
-      <main className="min-w-0 px-10 py-8">
-        <SubscriptionNotice manager={can(Permissions.BillingManage)} />
-        {children}
-      </main>
-    </div>
+      }
+    >
+      <SubscriptionNotice manager={can(Permissions.BillingManage)} />
+      {children}
+    </SideLayout>
   );
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <header className="mb-8 flex items-end justify-between gap-6">
+    <header className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-end md:justify-between md:gap-6">
       <div className="min-w-0">
-        <h1 className="font-display text-4xl">{title}</h1>
+        <h1 className="font-display text-3xl sm:text-4xl">{title}</h1>
         {description && <p className="mt-1 text-gray-700">{description}</p>}
       </div>
-      {actions && <div className="shrink-0">{actions}</div>}
+      {actions && <div className="min-w-0 md:shrink-0 [&>div]:flex-wrap">{actions}</div>}
     </header>
   );
 }
 
 export function Card({ className, children, ...props }: React.HTMLAttributes<HTMLElement>) {
   return (
-    <section className={cn("rounded-2xl bg-white p-6 ring-1 ring-inset ring-gray-500", className)} {...props}>
+    // Padding menor no celular; se a tela define o próprio (ex.: p-0), ele vale em todos os tamanhos.
+    <section className={cn("rounded-2xl bg-white ring-1 ring-inset ring-gray-500", !/(^|\s)p-\d/.test(className ?? "") && "p-4 sm:p-6", className)} {...props}>
       {children}
     </section>
   );

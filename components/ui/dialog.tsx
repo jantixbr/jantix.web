@@ -28,8 +28,8 @@ export function Dialog({ title, description, onClose, children, className }: {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black-900/50 px-4 py-16" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cn("w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl", className)}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black-900/50 px-3 py-6 sm:px-4 sm:py-16" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cn("w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl sm:p-6", className)}>
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h2 id={titleId} className="font-display text-2xl">{title}</h2>

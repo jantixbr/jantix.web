@@ -122,9 +122,9 @@ function TrialBanner({ subscription }: { subscription: Subscription }) {
   }
 
   return (
-    <div role="status" className="mb-6 flex items-center gap-4 rounded-2xl bg-support-blue-bg px-5 py-4 text-support-blue">
+    <div role="status" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-support-blue-bg px-4 py-4 text-support-blue sm:px-5">
       <ClockIcon className="size-5 shrink-0" />
-      <p className="flex-1 text-sm font-semibold">
+      <p className="min-w-0 flex-1 basis-56 text-sm font-semibold">
         {left === 0 ? "O teste grátis termina hoje." : `Faltam ${left} ${left === 1 ? "dia" : "dias"} de teste grátis.`} Escolha como pagar para continuar sem pausa.
       </p>
       <Link href="/assinatura" className="inline-flex h-10 shrink-0 items-center rounded-xl bg-support-blue px-4 text-sm font-semibold text-white hover:opacity-90">

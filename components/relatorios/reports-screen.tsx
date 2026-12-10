@@ -83,7 +83,7 @@ export function ReportsScreen() {
         description={`De ${formatDay(current.from, true)} a ${formatDay(current.to, true)}, em dias de operação (a madrugada conta no dia em que o caixa abriu).`}
         actions={
           <div className="flex items-center gap-3">
-            <div role="radiogroup" aria-label="Período" className="flex rounded-xl bg-white p-1 ring-1 ring-inset ring-gray-450">
+            <div role="radiogroup" aria-label="Período" className="flex max-w-full overflow-x-auto rounded-xl bg-white p-1 ring-1 ring-inset ring-gray-450">
               {PERIODS.map((p) => (
                 <button key={p.key} type="button" role="radio" aria-checked={period === p.key} onClick={() => setPeriod(p.key)}
                   className={cn("h-10 rounded-lg px-4 text-sm font-semibold", period === p.key ? "bg-black-800 text-white" : "hover:bg-gray-200")}>
@@ -109,7 +109,7 @@ export function ReportsScreen() {
       {report.error && <Notice tone="error" className="mb-6">{parseApiError(report.error).firstMessage()}</Notice>}
 
       {/* FN-21 */}
-      <div className="mb-6 grid grid-cols-4 gap-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Faturamento" value={data ? formatMoney(revenue) : "…"} tone={changeTone(revenueChange)}
           hint={data && prev ? formatChange(revenueChange, versus) : undefined} />
         <Kpi label="Despesas" value={data ? formatMoney(data.expensesCents) : "…"}
@@ -122,7 +122,7 @@ export function ReportsScreen() {
 
       {/* FN-22 */}
       <Card className="mb-6">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="font-display text-xl">Faturamento {days.length > 62 ? "por mês" : "por dia"}</h2>
           {data && <p className="text-sm text-gray-700">Total <span className="font-semibold text-black-800">{formatMoney(revenue)}</span></p>}
         </div>
@@ -131,7 +131,7 @@ export function ReportsScreen() {
         )}
       </Card>
 
-      <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {/* FN-23 */}
         <Card className="p-0">
           <h2 className="p-5 pb-3 font-display text-xl">Mais vendidos</h2>
@@ -163,7 +163,7 @@ function TopTable({ data }: { data: PeriodReport | undefined }) {
   const items = data?.topProducts ?? [];
   const max = Math.max(1, ...items.map((p) => p.totalCents));
   return (
-    <table className="w-full text-sm">
+    <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
       <thead>
         <tr className="border-y border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
           <th className="px-5 py-3 font-semibold">Item</th>
@@ -188,7 +188,7 @@ function TopTable({ data }: { data: PeriodReport | undefined }) {
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 

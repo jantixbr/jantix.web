@@ -134,13 +134,13 @@ function ShiftView({ session, onClosed }: { session: CashSession; onClosed?: (s:
         ))}
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_300px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <Card className="flex flex-col gap-4">
           <div>
             <h2 className="font-display text-xl">Conferência do fechamento</h2>
             <p className="text-sm text-gray-700">Conte o dinheiro da gaveta e confira as maquininhas. O sistema compara com o que foi vendido.</p>
           </div>
-          <table className="w-full text-left">
+          <div className="overflow-x-auto"><table className="w-full text-left min-w-[36rem]">
             <thead className="text-xs font-semibold text-gray-700">
               <tr className="border-b border-gray-300">
                 <th className="px-3 py-2">Forma</th>
@@ -171,7 +171,7 @@ function ShiftView({ session, onClosed }: { session: CashSession; onClosed?: (s:
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
 
           {withDifference.length > 0 && (
             <div role="status" className="flex items-center gap-3 rounded-xl bg-support-ambar-bg px-4 py-3 text-sm font-semibold text-support-ambar">

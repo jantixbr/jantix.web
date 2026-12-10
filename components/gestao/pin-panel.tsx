@@ -77,7 +77,7 @@ export function PinPanel({ onPin, onUnpaired }: { onPin: (staffMemberId: string,
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-4xl leading-tight">Quem está no caixa?</h1>
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl">Quem está no caixa?</h1>
         <p className="text-gray-700">Escolha seu nome e digite o PIN.</p>
       </div>
 
@@ -86,7 +86,7 @@ export function PinPanel({ onPin, onUnpaired }: { onPin: (staffMemberId: string,
       {!people && !error && <p className="text-gray-700" role="status">Carregando a equipe…</p>}
       {people?.length === 0 && <Notice tone="info">Ninguém com PIN ainda. O dono cadastra o PIN de cada funcionário em Equipe.</Notice>}
 
-      <ul className="grid grid-cols-3 gap-2">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {people?.map((p) => {
           const active = selected?.id === p.id;
           return (
@@ -172,7 +172,7 @@ export function PairPanel({ onPair, onCancel }: { onPair: (code: string) => Prom
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-4xl leading-tight">Usar este computador como caixa</h1>
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl">Usar este computador como caixa</h1>
         <p className="text-gray-700">
           O dono gera o código em Configurações → Aparelhos (tipo &quot;Aparelho do salão ou caixa&quot;). Depois, cada caixa entra com o próprio PIN.
         </p>

@@ -72,7 +72,7 @@ export function StaffScreen() {
       {setStatus.error && <Notice tone="error" className="mb-6">{parseApiError(setStatus.error).firstMessage()}</Notice>}
 
       <Card className="mb-6 p-0">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
           <thead>
             <tr className="border-b border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
               <th className="px-5 py-3 font-semibold">Nome</th>
@@ -108,7 +108,7 @@ export function StaffScreen() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </Card>
 
       <RolesBoard />
@@ -158,7 +158,7 @@ function RolesBoard() {
       </div>
       {toggle.error && <Notice tone="error" className="mx-5 mb-3">{parseApiError(toggle.error).firstMessage()}</Notice>}
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
           <thead>
             <tr className="border-y border-gray-400 text-xs uppercase tracking-wide text-gray-700">
               <th className="px-5 py-3 text-left font-semibold">Permissão</th>
@@ -188,7 +188,7 @@ function RolesBoard() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </Card>
   );

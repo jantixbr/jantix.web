@@ -87,7 +87,7 @@ export function DevicesSection() {
       {code?.pairingCode && (
         <div role="status" className="flex flex-col items-center gap-2 rounded-2xl bg-black-800 px-6 py-6 text-white">
           <p className="text-sm text-gray-550">Código para &quot;{code.name}&quot;</p>
-          <p className="font-display text-6xl tracking-[0.3em]">{code.pairingCode}</p>
+          <p className="font-display text-5xl tracking-[0.3em] sm:text-6xl">{code.pairingCode}</p>
           <p className="text-sm text-gray-550">Vale até {formatDate(code.pairingExpiresAt)}.</p>
         </div>
       )}

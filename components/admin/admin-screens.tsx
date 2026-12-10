@@ -38,7 +38,7 @@ export function AdminOverviewScreen() {
     <>
       <PageHeader title="Visão geral" description="Todos os restaurantes da Jantix." />
       {overview.error && <Notice tone="error" className="mb-6">{parseApiError(overview.error).firstMessage()}</Notice>}
-      <div className="mb-6 grid grid-cols-4 gap-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Restaurantes ativos" value={o ? String(o.active) : "…"} hint={o ? `${o.trialing} em teste` : undefined} />
         <Kpi label="Receita mensal recorrente" value={o ? formatMoney(o.mrrCents) : "…"} tone="good" hint="Assinaturas ativas e pendentes" />
         <Kpi label="Pagamentos pendentes" value={o ? String(o.pastDue + o.suspended) : "…"} tone={o && o.pastDue + o.suspended > 0 ? "danger" : "default"}
@@ -46,7 +46,7 @@ export function AdminOverviewScreen() {
         <Kpi label="Comandas hoje" value={o ? String(o.tabsToday) : "…"} hint="Em todos os restaurantes, desde as 06:00" />
       </div>
 
-      <div className="grid grid-cols-[1fr_400px] items-start gap-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <Card className="p-0">
           <h2 className="p-5 pb-3 font-display text-xl">Precisam de atenção</h2>
           <EstablishmentTable rows={pending} onOpen={setOpening} empty="Nenhum restaurante com pagamento pendente." />
@@ -83,8 +83,8 @@ export function AdminEstablishmentsScreen() {
     <>
       <PageHeader title="Restaurantes" description={list.data ? `${list.data.items.length} encontrados` : undefined} />
       <Card className="p-0">
-        <div className="flex items-center gap-4 p-5">
-          <form onSubmit={submit} className="flex h-11 w-80 items-center gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
+        <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
+          <form onSubmit={submit} className="flex h-11 w-full items-center sm:w-80 gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
             <SearchIcon className="size-4 text-gray-700" />
             <label htmlFor="admin-search" className="sr-only">Buscar por nome ou cidade</label>
             <input id="admin-search" value={search} onChange={(e) => setSearch(e.target.value)} onBlur={() => setTerm(search.trim())} placeholder="Buscar por nome ou cidade"
@@ -109,7 +109,7 @@ export function AdminEstablishmentsScreen() {
 
 function EstablishmentTable({ rows, onOpen, empty }: { rows: AdminEstablishment[]; onOpen: (e: AdminEstablishment) => void; empty: string }) {
   return (
-    <table className="w-full text-sm">
+    <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
       <thead>
         <tr className="border-y border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
           <th className="px-5 py-3 font-semibold">Restaurante</th>
@@ -149,7 +149,7 @@ function EstablishmentTable({ rows, onOpen, empty }: { rows: AdminEstablishment[
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 
@@ -225,7 +225,7 @@ export function AdminEstablishmentDetailScreen({ id }: { id: string }) {
       {detail.isLoading && <p className="text-gray-700">Carregando…</p>}
 
       {d && (
-        <div className="grid grid-cols-[1fr_380px] items-start gap-6">
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex flex-col gap-6">
             <Card className="flex flex-col gap-4">
               <div className="flex items-start justify-between gap-4">
@@ -233,7 +233,7 @@ export function AdminEstablishmentDetailScreen({ id }: { id: string }) {
                 {s && <StatusBadge status={s.status} />}
               </div>
               {s ? (
-                <dl className="grid grid-cols-3 gap-4 text-sm">
+                <dl className="grid gap-4 text-sm sm:grid-cols-3">
                   <Info label="Plano" value={`${s.planName} · ${formatMoney(s.priceCents)}/mês`} />
                   <Info label="Situação desde" value={day(s.statusChangedAt)} />
                   <Info label={s.status === "trialing" ? "Teste até" : "Período até"} value={day(s.status === "trialing" ? s.trialEndsAt : s.currentPeriodEnd)} />
@@ -375,7 +375,7 @@ export function AdminInvoicesScreen() {
 
 function InvoiceTable({ rows, showEstablishment }: { rows: AdminInvoice[]; showEstablishment: boolean }) {
   return (
-    <table className="w-full text-sm">
+    <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
       <thead>
         <tr className="border-y border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
           {showEstablishment && <th className="px-5 py-3 font-semibold">Restaurante</th>}
@@ -399,7 +399,7 @@ function InvoiceTable({ rows, showEstablishment }: { rows: AdminInvoice[]; showE
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 

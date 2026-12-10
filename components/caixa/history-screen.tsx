@@ -82,7 +82,7 @@ export function HistoryScreen() {
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <div className="flex h-11 w-80 items-center gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
+        <div className="flex h-11 w-full items-center sm:w-80 gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
           <SearchIcon className="size-4 text-gray-700" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Número da comanda ou cliente" aria-label="Buscar por número da comanda ou cliente" className="w-full bg-transparent focus:outline-none" />
         </div>
@@ -102,13 +102,13 @@ export function HistoryScreen() {
         )}
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card>
           <h2 className="mb-3 font-display text-lg">
             Comandas {status === "closed" ? "fechadas" : "abertas"} · {items.length} {period === "pick" ? "no dia" : periodLabel}
           </h2>
           {list.error && <Notice tone="error">{parseApiError(list.error).firstMessage()}</Notice>}
-          <table className="w-full text-left">
+          <div className="overflow-x-auto"><table className="w-full text-left min-w-[36rem]">
             <thead className="text-xs font-semibold text-gray-700">
               <tr className="border-b border-gray-300">
                 <th className="px-3 py-2">Comanda</th>
@@ -146,7 +146,7 @@ export function HistoryScreen() {
                 <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-700">Nenhuma comanda neste período.</td></tr>
               )}
             </tbody>
-          </table>
+          </table></div>
         </Card>
 
         {selected ? <Detail key={selected} tabId={selected} /> : <Card><p className="text-sm text-gray-700">Escolha uma comanda para ver o detalhe.</p></Card>}

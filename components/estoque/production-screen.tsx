@@ -105,16 +105,16 @@ export function ProductionScreen() {
 
       {done && <Notice tone="success" className="mb-6">{done}</Notice>}
 
-      <form onSubmit={submit} className="grid max-w-5xl grid-cols-[1fr_320px] items-start gap-6">
+      <form onSubmit={submit} className="grid max-w-5xl items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-6">
-          <Card className="grid grid-cols-[1fr_200px] gap-4">
-            <h2 className="col-span-2 font-display text-xl">O que foi feito</h2>
+          <Card className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+            <h2 className="font-display sm:col-span-2 text-xl">O que foi feito</h2>
             <SelectField label="Produto" value={productId} onChange={(v) => { setProductId(v); setDone(null); }}>
               <option value="">Escolha o espetinho</option>
               {products.map((p) => <option key={p.id} value={p.id}>{p.name}{p.sourceItemId ? " (feito na casa)" : ""}</option>)}
             </SelectField>
             <QtyField id="produced" label="Quantidade feita" value={quantity} onChange={changeQuantity} unit={product ? UNIT_LABELS[product.unit] : undefined} />
-            {product && <p className="col-span-2 text-sm text-gray-700">Tem {formatQty(product.currentQuantity, product.unit)} agora.</p>}
+            {product && <p className="text-sm text-gray-700 sm:col-span-2">Tem {formatQty(product.currentQuantity, product.unit)} agora.</p>}
           </Card>
 
           <Card className="flex flex-col gap-4">
@@ -133,8 +133,8 @@ export function ProductionScreen() {
             {lines.map((line) => {
               const item = byId.get(line.stockItemId);
               return (
-                <div key={line.key} className="grid grid-cols-[1fr_180px_36px] items-end gap-3">
-                  <SelectField label="Insumo" value={line.stockItemId} onChange={(v) => setLines((prev) => prev.map((l) => (l.key === line.key ? { ...l, stockItemId: v, perUnit: null } : l)))}>
+                <div key={line.key} className="grid grid-cols-[minmax(0,1fr)_36px] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_180px_36px]">
+                  <SelectField className="col-span-2 sm:col-span-1" label="Insumo" value={line.stockItemId} onChange={(v) => setLines((prev) => prev.map((l) => (l.key === line.key ? { ...l, stockItemId: v, perUnit: null } : l)))}>
                     <option value="">Escolha</option>
                     {stock.filter((i) => i.id !== productId).map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
                   </SelectField>
@@ -165,7 +165,7 @@ export function ProductionScreen() {
           </Card>
         </div>
 
-        <Card className="sticky top-8 flex flex-col gap-4">
+        <Card className="flex flex-col gap-4 xl:sticky xl:top-8">
           <h2 className="font-display text-xl">Custo</h2>
           <div className="flex items-baseline justify-between">
             <span className="text-gray-700">Insumos</span>

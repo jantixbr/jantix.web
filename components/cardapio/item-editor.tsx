@@ -237,7 +237,7 @@ export function ItemEditor({ product, defaultCategoryId, categories, stations, s
           </button>
         </div>
 
-        <div className="flex max-h-[calc(100dvh-220px)] flex-col gap-6 overflow-y-auto p-5">
+        <div className="flex flex-col gap-6 p-4 sm:p-5 xl:max-h-[calc(100dvh-220px)] xl:overflow-y-auto">
           {save.error && <Notice tone="error">{parseApiError(save.error).firstMessage()}</Notice>}
           {saved && !dirty && <Notice tone="success">Item salvo. Preço novo vale para os próximos pedidos.</Notice>}
 
@@ -249,7 +249,7 @@ export function ItemEditor({ product, defaultCategoryId, categories, stations, s
             <Toggle checked={draft.active} label="À venda" onChange={(v) => set("active", v)} />
           </div>
 
-          <div className="grid grid-cols-[1fr_120px] gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_110px] gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
             <Field label="Nome" value={draft.name} onChange={(e) => set("name", e.target.value)} error={errors.name} maxLength={80} />
             <Field label="Código" value={draft.code} onChange={(e) => set("code", e.target.value)} maxLength={10} hint="Opcional" />
           </div>
@@ -282,7 +282,7 @@ export function ItemEditor({ product, defaultCategoryId, categories, stations, s
           {/* ES-03, RG-12: para onde o pedido vai. */}
           <div className="flex flex-col gap-2">
             <p className="text-sm font-semibold">Destino do pedido</p>
-            <div role="radiogroup" aria-label="Destino do pedido" className="grid grid-cols-3 gap-2">
+            <div role="radiogroup" aria-label="Destino do pedido" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {activeStations.map((s) => (
                 <DestinationButton key={s.id} active={draft.destination === s.id} label={s.name} hint={KIND_HINTS[s.kind]} onClick={() => set("destination", s.id)} />
               ))}
@@ -369,7 +369,7 @@ export function ItemEditor({ product, defaultCategoryId, categories, stations, s
                 const update = (patch: Partial<OptionRow>) => set("options", draft.options.map((x) => (x.key === o.key ? { ...x, ...patch } : x)));
                 return (
                   <li key={o.key} className="flex flex-col gap-1">
-                    <div className="grid grid-cols-[1fr_1fr_110px_auto] items-center gap-2">
+                    <div className="grid grid-cols-2 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_110px_auto]">
                       <input aria-label="Grupo" placeholder="Grupo" value={o.group} maxLength={40} onChange={(e) => update({ group: e.target.value })}
                         className="h-11 min-w-0 rounded-xl border border-gray-450 bg-white px-3 focus:border-black-800 focus:outline-none" />
                       <input aria-label="Opção" placeholder="Opção" value={o.name} maxLength={40} onChange={(e) => update({ name: e.target.value })}

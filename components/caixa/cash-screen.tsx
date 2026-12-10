@@ -114,6 +114,14 @@ function OpenCash() {
     if (selectedId && tabs.data && !tabs.data.items.some((t) => t.id === selectedId)) setSelectedId(ordered[0]?.id ?? null);
   }, [ordered, selectedId, tabs.data]);
 
+  // No celular e no tablet em pé o extrato fica abaixo da lista: rola até ele ao escolher a comanda.
+  function choose(id: string) {
+    setSelectedId(id);
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => document.getElementById("jx-tab-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }
+
   return (
     <>
       <PageHeader
@@ -132,13 +140,13 @@ function OpenCash() {
       />
 
       {receipt && (
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl bg-support-green/10 px-5 py-4 font-semibold text-support-green" role="status">
+        <div className="mb-6 flex items-start justify-between gap-4 rounded-2xl bg-support-green/10 px-4 py-4 sm:items-center sm:px-5 font-semibold text-support-green" role="status">
           <span className="flex items-center gap-2"><CheckIcon className="size-5" />{receipt}</span>
           <button type="button" onClick={() => setReceipt(null)} className="text-sm underline">Fechar</button>
         </div>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[320px_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
         <Card className="flex flex-col gap-4">
           <h2 className="font-display text-lg">Comandas abertas</h2>
           <div className="flex h-11 items-center gap-2 rounded-xl border border-gray-450 bg-white px-3 focus-within:border-black-800">
@@ -153,7 +161,7 @@ function OpenCash() {
             />
           </div>
           {tabs.error && <Notice tone="error">{parseApiError(tabs.error).firstMessage()}</Notice>}
-          <ul className="flex flex-col gap-2">
+          <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto lg:max-h-none lg:overflow-visible">
             {ordered.map((tab) => {
               const active = tab.id === selectedId;
               const wants = tab.status === "closing_requested";
@@ -161,7 +169,7 @@ function OpenCash() {
                 <li key={tab.id}>
                   <button
                     type="button"
-                    onClick={() => setSelectedId(tab.id)}
+                    onClick={() => choose(tab.id)}
                     aria-pressed={active}
                     className={cn("flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-gray-200", active && "bg-signal-100 ring-2 ring-black-800 hover:bg-signal-100")}
                   >
@@ -181,7 +189,9 @@ function OpenCash() {
           </ul>
         </Card>
 
-        {selectedId ? <TabPanel key={selectedId} tabId={selectedId} onPaid={setReceipt} /> : <Card><p className="text-gray-700">Escolha uma comanda para receber.</p></Card>}
+        <div id="jx-tab-panel" className="scroll-mt-20 lg:scroll-mt-8">
+          {selectedId ? <TabPanel key={selectedId} tabId={selectedId} onPaid={setReceipt} /> : <Card><p className="text-gray-700">Escolha uma comanda para receber.</p></Card>}
+        </div>
       </div>
     </>
   );
@@ -244,7 +254,7 @@ function TabPanel({ tabId, onPaid }: { tabId: string; onPaid: (message: string) 
           </div>
         </div>
 
-        <table className="w-full text-left">
+        <div className="overflow-x-auto"><table className="w-full text-left">
           <thead className="text-xs font-semibold text-gray-700">
             <tr className="border-b border-gray-300">
               <th className="px-3 py-2">Item</th>
@@ -264,7 +274,7 @@ function TabPanel({ tabId, onPaid }: { tabId: string; onPaid: (message: string) 
               <tr><td colSpan={3} className="px-3 py-4 text-center text-gray-700">Nenhum item lançado.</td></tr>
             )}
           </tbody>
-        </table>
+        </table></div>
 
         <dl className="mt-4 flex flex-col gap-3">
           <div className="flex justify-between text-gray-700"><dt>Subtotal</dt><dd>{formatMoney(t.subtotalCents)}</dd></div>
@@ -302,7 +312,7 @@ function TabPanel({ tabId, onPaid }: { tabId: string; onPaid: (message: string) 
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 className="font-display text-xl">Como o cliente vai pagar?</h2>
           <Link href={`/caixa/dividir/${t.id}`} className="font-semibold underline">Dividir a conta</Link>
         </div>
