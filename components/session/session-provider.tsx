@@ -72,10 +72,11 @@ function SessionStateProvider({ mode, children }: { mode: SessionMode; children:
   }, [queryClient]);
 
   /** Refresh recusado → encerra a sessão. Falha de rede → mantém e deixa a requisição falhar. */
-  const refreshSession = useCallback(async (): Promise<string> => {
+  const refreshSession = useCallback(async (rejectedToken?: string): Promise<string> => {
     try {
-      const token = await sync.withRefreshLock(async () =>
-        (await (mode === "device" ? AuthService.refreshDevice() : AuthService.refresh())).accessToken,
+      const token = await sync.withRefreshLock(
+        async () => (await (mode === "device" ? AuthService.refreshDevice() : AuthService.refresh())).accessToken,
+        rejectedToken,
       );
       applyToken(token);
       return token;

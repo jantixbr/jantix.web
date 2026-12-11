@@ -72,10 +72,12 @@ export function createSessionSync(name: "account" | "device") {
   /**
    * Executa `refresh` com exclusão entre abas. Se, ao conseguir o lock, outra aba já tiver
    * publicado um access token válido, devolve esse token sem chamar o backend.
+   * `rejectedToken`: token que o backend acabou de recusar (401). Não serve mais, mesmo sem ter vencido
+   * (ex.: aparelho desligado em Configurações → Aparelhos), então força a renovação.
    */
-  async function withRefreshLock(refresh: () => Promise<string>): Promise<string> {
+  async function withRefreshLock(refresh: () => Promise<string>, rejectedToken?: string): Promise<string> {
     const run = async () => {
-      if (latestToken && !isAccessTokenExpiring(latestToken, MARGIN_SECONDS)) {
+      if (latestToken && latestToken !== rejectedToken && !isAccessTokenExpiring(latestToken, MARGIN_SECONDS)) {
         return latestToken;
       }
 

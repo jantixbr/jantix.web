@@ -32,7 +32,7 @@ export const authClient = axios.create({
 
 export abstract class Service {
   private static accessToken: string | null = null;
-  private static refreshHandler: (() => Promise<string>) | null = null;
+  private static refreshHandler: ((rejectedToken?: string) => Promise<string>) | null = null;
   private static refreshPromise: Promise<string> | null = null;
   private static requestInterceptorId: number | undefined;
   private static responseInterceptorId: number | undefined;
@@ -66,8 +66,9 @@ export abstract class Service {
    * Renovação única por aba (single-flight). Entre abas, quem serializa é o handler
    * (Web Locks em `lib/session/refreshLock.ts`): o backend trata dois usos do mesmo
    * refresh token como reuso e encerra a sessão.
+   * @param rejectedToken access token que acabou de receber 401, para não ser reaproveitado.
    */
-  static refreshSession(): Promise<string> {
+  static refreshSession(rejectedToken?: string): Promise<string> {
     const handler = Service.refreshHandler;
 
     if (!handler) {
@@ -75,7 +76,7 @@ export abstract class Service {
     }
 
     if (!Service.refreshPromise) {
-      Service.refreshPromise = handler().finally(() => {
+      Service.refreshPromise = handler(rejectedToken).finally(() => {
         Service.refreshPromise = null;
       });
     }
@@ -98,7 +99,7 @@ export abstract class Service {
   }
 
   /** @param refreshHandler renova a sessão e devolve o novo access token. */
-  static setRefreshTokenHandler(refreshHandler: () => Promise<string>) {
+  static setRefreshTokenHandler(refreshHandler: (rejectedToken?: string) => Promise<string>) {
     Service.removeRefreshTokenHandler();
     Service.refreshHandler = refreshHandler;
 
@@ -136,7 +137,8 @@ export abstract class Service {
 
         config._retry = true;
 
-        const newToken = await Service.refreshSession();
+        const rejectedToken = String(config.headers.Authorization ?? "").replace(/^Bearer /, "");
+        const newToken = await Service.refreshSession(rejectedToken);
         config.headers.Authorization = `Bearer ${newToken}`;
 
         return Service.client(config);
