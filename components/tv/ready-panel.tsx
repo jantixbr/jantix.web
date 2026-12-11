@@ -58,7 +58,7 @@ export function ReadyPanel() {
           </h2>
           <ul className="grid auto-rows-min grid-cols-2 gap-5">
             {onGrill.map((number) => (
-              <li key={number} className="flex h-36 items-center justify-center rounded-3xl bg-white font-display text-[96px] leading-none ring-1 ring-inset ring-gray-450">
+              <li key={number} className="flex h-36 items-center justify-center rounded-3xl bg-white font-display text-[6rem] leading-none ring-1 ring-inset ring-gray-450">
                 {number}
               </li>
             ))}
@@ -72,7 +72,7 @@ export function ReadyPanel() {
           </h2>
           <ul className="grid auto-rows-min grid-cols-3 gap-5">
             {ready.map((r) => (
-              <li key={r.comandaNumber} className="flex h-48 items-center justify-center rounded-3xl bg-support-green font-display text-[128px] leading-none text-white animate-jx-in">
+              <li key={r.comandaNumber} className="flex h-48 items-center justify-center rounded-3xl bg-support-green font-display text-[8rem] leading-none text-white animate-jx-in">
                 {r.comandaNumber}
               </li>
             ))}

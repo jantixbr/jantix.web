@@ -9,7 +9,7 @@ import { parseApiError } from "@/lib/api/parseApiError";
 import { ItemStatus, QueueItem, StationQueue } from "@/lib/api/types/floor";
 import { pollInterval, useOperationHub } from "@/lib/realtime/useOperationHub";
 import { FloorService } from "@/lib/services/FloorService";
-import { clock, minutesSince, quantity, useNow } from "@/lib/time";
+import { clock, minutesSince, quantity, useNow, waitLabel } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 import { TvStatus } from "./tv-status";
@@ -122,12 +122,12 @@ export function StationScreen({ stationId }: { stationId: string }) {
   }
 
   const header = (subtitle: React.ReactNode) => (
-    <header className="flex items-center justify-between gap-6">
+    <header className="flex flex-wrap items-center justify-between gap-6">
       <div className="flex items-center gap-6">
         <Logo variant="dark" className="h-11 w-auto" />
         <h1 className="font-display text-5xl text-white">{data.stationName}</h1>
       </div>
-      <div className="flex items-center gap-6 text-2xl text-gray-550">
+      <div className="flex items-center gap-6 whitespace-nowrap text-2xl text-gray-550">
         {!live && <span className="rounded-full bg-black-700 px-3 py-1 text-base text-gray-550">Atualizando a cada 5 s</span>}
         {error && <span className="text-base text-tv-late">{error.firstMessage()}</span>}
         <span>{subtitle}</span>
@@ -142,12 +142,12 @@ export function StationScreen({ stationId }: { stationId: string }) {
     return (
       <main className="flex min-h-dvh flex-col gap-8 bg-black-800 p-12">
         {header(`${pendingComandas} ${pendingComandas === 1 ? "comanda" : "comandas"} na fila`)}
-        <div className="grid flex-1 grid-cols-[440px_1fr] gap-8">
+        <div className="grid flex-1 grid-cols-[27.5rem_1fr] gap-8">
           <section aria-labelledby="brasa">
             <h2 id="brasa" className="mb-4 text-2xl font-bold uppercase tracking-wide text-signal-400">Colocar na brasa</h2>
             <ul className="flex flex-col gap-3">
               {data.totals.map((total) => (
-                <li key={total.productName} className="flex items-center justify-between rounded-2xl bg-black-700 px-6 py-5">
+                <li key={total.productName} className="flex items-center justify-between gap-4 rounded-2xl bg-black-700 px-6 py-5">
                   <span className="text-3xl font-medium text-white">{total.productName}</span>
                   <span className="font-display text-5xl text-signal-400">{quantity(total.quantity)}</span>
                 </li>
@@ -156,7 +156,7 @@ export function StationScreen({ stationId }: { stationId: string }) {
             </ul>
           </section>
 
-          <section aria-label="Pedidos" className="grid auto-rows-min grid-cols-3 gap-6">
+          <section aria-label="Pedidos" className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] content-start gap-6">
             {cards.map((card) => (
               <TicketCard
                 key={card.orderId}
@@ -166,7 +166,7 @@ export function StationScreen({ stationId }: { stationId: string }) {
                 action={{ label: "Pronto", tone: "success", onClick: () => move.mutate({ orderId: card.orderId, status: "ready" }) }}
               />
             ))}
-            {cards.length === 0 && <EmptyColumn text="Sem pedidos na churrasqueira." className="col-span-3" />}
+            {cards.length === 0 && <EmptyColumn text="Sem pedidos na churrasqueira." className="col-span-full" />}
           </section>
         </div>
       </main>
@@ -249,19 +249,20 @@ function TicketCard({
         <span className="font-display text-6xl leading-none text-white">{card.comandaNumber}</span>
         <span
           className={cn(
-            "flex items-center gap-1.5 text-xl font-semibold",
+            "flex items-center gap-1.5 whitespace-nowrap text-xl font-semibold",
             delay === "late" ? "text-tv-late" : delay === "warn" ? "text-tv-warn" : "text-gray-550",
           )}
         >
-          <ClockIcon className="size-5" />
-          há {minutes} min
+          <ClockIcon className="size-5 shrink-0" />
+          há {waitLabel(minutes)}
           {delay === "late" && <span className="sr-only">(atrasado)</span>}
         </span>
       </div>
       <ul className="flex flex-col gap-1 text-3xl font-medium text-white">
         {card.items.map((item) => (
-          <li key={item.id}>
-            {quantity(item.quantity)} {item.productName}
+          <li key={item.id} className="flex gap-3">
+            <span className="shrink-0">{quantity(item.quantity)}</span>
+            <span className="min-w-0 break-words">{item.productName}</span>
           </li>
         ))}
       </ul>
