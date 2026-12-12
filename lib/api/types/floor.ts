@@ -106,6 +106,21 @@ export type Tab = {
   items: OrderItem[];
 };
 
+/** GET /floor/weighings (PS-05): pesagem do dia operacional da casa, inclusive canceladas. */
+export type Weighing = {
+  itemId: string;
+  tabId: string;
+  comandaNumber: number;
+  productName: string;
+  netWeightGrams: number;
+  totalCents: number;
+  status: ItemStatus;
+  createdAt: IsoDateTime;
+  createdBy: string | null;
+  createdByName: string | null;
+  canceledAt: IsoDateTime | null;
+};
+
 /** GET /floor/tabs/history (CX-30 a CX-32). */
 export type TabHistory = {
   id: string;

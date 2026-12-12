@@ -12,12 +12,13 @@ import { Button } from "@/components/ui/button";
 import { CheckIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { parseApiError } from "@/lib/api/parseApiError";
-import { OrderItem, Tab } from "@/lib/api/types/floor";
+import { OrderItem, Tab, Weighing } from "@/lib/api/types/floor";
 import { Permissions } from "@/lib/api/types/session";
 import { formatMoney, formatTime } from "@/lib/money";
 import { EstablishmentService } from "@/lib/services/EstablishmentService";
 import { FloorService } from "@/lib/services/FloorService";
 import { MenuService } from "@/lib/services/MenuService";
+import { pollInterval, useOperationHub } from "@/lib/realtime/useOperationHub";
 import { DEVICE_HOME_KEY } from "@/lib/session/home";
 import { cn } from "@/lib/utils";
 
@@ -26,58 +27,52 @@ const MAX_WEIGHT_GRAMS = 20_000;
 const MAX_COMANDA_DIGITS = 5;
 /** Prato acima disso é raro: só avisa para conferir. */
 const HIGH_WEIGHT_GRAMS = 2000;
-/** Uma lista por estabelecimento: quem entra em outra casa no mesmo aparelho não vê as pesagens da anterior. */
-const RECENT_KEY_PREFIX = "jx_recent_weighings";
-/** Chave antiga, sem o estabelecimento: misturava casas. É apagada na primeira leitura. */
-const LEGACY_RECENT_KEY = "jx_recent_weighings";
-const RECENT_MAX = 15;
-/** Some da lista depois de um turno (a lista é só deste aparelho). */
-const RECENT_TTL_MS = 16 * 60 * 60 * 1000;
-
-type Recent = {
-  itemId: string;
-  tabId: string;
-  comanda: number;
-  grams: number;
-  totalCents: number;
-  at: string;
-  by: string;
-  canceled?: boolean;
-};
+/** Prefixo das listas antigas, guardadas no navegador (antes da lista vir da API). São apagadas ao abrir a tela. */
+const LEGACY_RECENT_PREFIX = "jx_recent_weighings";
 
 export const kg = (grams: number) => (grams / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 const comandaKey = (number: number) => ["floor", "comanda", number] as const;
+const weighingKeys = { recent: ["floor", "weighings"] as const };
 
-const recentKey = (establishmentId: string) => `${RECENT_KEY_PREFIX}:${establishmentId}`;
-
-function loadRecent(establishmentId: string): Recent[] {
+function clearLegacyRecent() {
   try {
-    window.localStorage.removeItem(LEGACY_RECENT_KEY);
-    const list = JSON.parse(window.localStorage.getItem(recentKey(establishmentId)) ?? "[]") as Recent[];
-    return list.filter((r) => Date.now() - new Date(r.at).getTime() < RECENT_TTL_MS);
+    for (let i = window.localStorage.length - 1; i >= 0; i--) {
+      const key = window.localStorage.key(i);
+      if (key?.startsWith(LEGACY_RECENT_PREFIX)) window.localStorage.removeItem(key);
+    }
   } catch {
-    return [];
+    // Sem armazenamento: não há o que limpar.
   }
 }
 
-function saveRecent(establishmentId: string | null | undefined, list: Recent[]) {
-  if (!establishmentId) return;
-  try {
-    window.localStorage.setItem(recentKey(establishmentId), JSON.stringify(list.slice(0, RECENT_MAX)));
-  } catch {
-    // Sem armazenamento: a lista vale só enquanto a tela estiver aberta.
-  }
+/** A pesagem recém-lançada no formato da lista, para aparecer na hora (a busca da API confirma em seguida). */
+function toWeighing(tab: Tab, item: OrderItem): Weighing {
+  return {
+    itemId: item.id,
+    tabId: tab.id,
+    comandaNumber: tab.comandaNumber,
+    productName: item.productName,
+    netWeightGrams: item.netWeightGrams ?? 0,
+    totalCents: item.totalCents,
+    status: item.status,
+    createdAt: item.createdAt,
+    createdBy: item.createdBy,
+    createdByName: item.createdByName,
+    canceledAt: null,
+  };
 }
 
 /**
  * Pesagem no balcão (PS-01 a PS-08), para o tablet ao lado da balança. O cliente mostra a comanda; o atendente digita
  * o número e o peso que a balança mostra (já sem o prato). O valor sai do preço do quilo do cardápio e serve para
  * conferir com o visor. Comanda livre abre a conta na hora. O caixa recebe o item em tempo real.
+ * "Últimas pesagens" vem da API (dia operacional da casa, todos os aparelhos) e se atualiza pelo hub: pesagem em
+ * outro tablet ou cancelamento no caixa aparecem sozinhos. Sem hub, busca a cada 5 s.
  */
 export function WeighingScreen() {
   const queryClient = useQueryClient();
-  const { session, can } = useSession();
+  const { can } = useSession();
   const canCancel = useCanCancelItems();
   const settings = useQuery({ queryKey: cashKeys.settings, queryFn: () => EstablishmentService.settings(), staleTime: 60_000 });
   const menu = useQuery({ queryKey: menuKeys.all, queryFn: () => MenuService.get(true), staleTime: 60_000 });
@@ -86,18 +81,20 @@ export function WeighingScreen() {
   const [grams, setGrams] = useState(0);
   const [focus, setFocus] = useState<"comanda" | "weight">("comanda");
   const [done, setDone] = useState<string | null>(null);
-  const [recent, setRecent] = useState<Recent[]>([]);
   const [canceling, setCanceling] = useState<{ itemId: string; description: string } | null>(null);
   const [deviceHome, setDeviceHome] = useState(false);
 
-  const establishmentId = session?.establishmentId ?? null;
+  // Pesagem lançada ou cancelada em qualquer aparelho (ou no caixa): busca de novo a lista e a comanda aberta.
+  const live = useOperationHub(true, (message) => {
+    if (message.kind === "tab" || message.kind === "comandas") {
+      queryClient.invalidateQueries({ queryKey: weighingKeys.recent });
+      queryClient.invalidateQueries({ queryKey: ["floor", "comanda"] });
+    }
+  });
+  const recent = useQuery({ queryKey: weighingKeys.recent, queryFn: () => FloorService.weighings(), refetchInterval: pollInterval(live) });
 
-  // A lista é do estabelecimento da sessão: troca de casa (logout/login, outra aba) recarrega a lista certa.
   useEffect(() => {
-    setRecent(establishmentId ? loadRecent(establishmentId) : []);
-  }, [establishmentId]);
-
-  useEffect(() => {
+    clearLegacyRecent();
     try {
       setDeviceHome(window.localStorage.getItem(DEVICE_HOME_KEY) === "/pesagem");
     } catch {
@@ -127,6 +124,8 @@ export function WeighingScreen() {
     enabled: lookup > 0,
     retry: false,
     staleTime: 5_000,
+    // Comanda aberta na tela: acompanha pesagens e cancelamentos feitos em outro lugar.
+    refetchInterval: (query) => (query.state.data ? pollInterval(live) : false),
   });
   const lookupError = tab.error ? parseApiError(tab.error) : null;
   const isFree = !!lookupError?.hasCode("NoOpenTab");
@@ -138,10 +137,11 @@ export function WeighingScreen() {
     onSuccess: (result: Tab) => {
       const item = newestWeighing(result);
       if (item) {
-        const next = [{ itemId: item.id, tabId: result.id, comanda: result.comandaNumber, grams, totalCents: item.totalCents, at: item.createdAt, by: session?.firstName ?? "" }, ...recent];
-        setRecent(next);
-        saveRecent(establishmentId, next);
+        queryClient.setQueryData<{ items: Weighing[] }>(weighingKeys.recent, (current) => ({
+          items: [toWeighing(result, item), ...(current?.items ?? []).filter((w) => w.itemId !== item.id)],
+        }));
       }
+      queryClient.invalidateQueries({ queryKey: weighingKeys.recent });
       setDone(`Comanda ${result.comandaNumber}: ${kg(grams)} kg · ${formatMoney(item?.totalCents ?? priceCents)} lançado.`);
       queryClient.setQueryData(comandaKey(result.comandaNumber), result);
       queryClient.invalidateQueries({ queryKey: cashKeys.openTabs });
@@ -200,10 +200,12 @@ export function WeighingScreen() {
 
   function onCanceled(result: Tab) {
     if (canceling?.itemId) {
-      const next = recent.map((r) => (r.itemId === canceling.itemId ? { ...r, canceled: true } : r));
-      setRecent(next);
-      saveRecent(establishmentId, next);
+      const canceledId = canceling.itemId;
+      queryClient.setQueryData<{ items: Weighing[] }>(weighingKeys.recent, (current) =>
+        current && { items: current.items.map((w) => (w.itemId === canceledId ? { ...w, status: "canceled" as const } : w)) },
+      );
     }
+    queryClient.invalidateQueries({ queryKey: weighingKeys.recent });
     queryClient.setQueryData(comandaKey(result.comandaNumber), result);
     queryClient.setQueryData(cashKeys.tab(result.id), result);
     queryClient.invalidateQueries({ queryKey: cashKeys.openTabs });
@@ -302,21 +304,26 @@ export function WeighingScreen() {
           <Card className="flex flex-col gap-3">
             <div>
               <h2 className="font-display text-xl">Últimas pesagens</h2>
-              <p className="text-sm text-gray-700">Lançadas neste aparelho.</p>
+              <p className="text-sm text-gray-700">Lançadas hoje na casa, em todos os aparelhos.</p>
             </div>
-            {recent.length === 0 && <p className="text-sm text-gray-700">Nenhuma ainda.</p>}
+            {recent.isPending && <p className="text-sm text-gray-700" role="status">Carregando…</p>}
+            {recent.isError && !recent.data && <Notice tone="error">{parseApiError(recent.error).firstMessage()}</Notice>}
+            {recent.data?.items.length === 0 && <p className="text-sm text-gray-700">Nenhuma ainda.</p>}
             <ul className="flex flex-col divide-y divide-gray-400">
-              {recent.map((r) => (
-                <WeighingRow
-                  key={r.itemId}
-                  time={formatTime(r.at)}
-                  title={`Comanda ${r.comanda} · ${kg(r.grams)} kg`}
-                  detail={r.by || undefined}
-                  totalCents={r.totalCents}
-                  canceled={r.canceled}
-                  onCancel={canCancel && !r.canceled ? () => setCanceling({ itemId: r.itemId, description: describe(r.comanda, r.grams, r.totalCents) }) : undefined}
-                />
-              ))}
+              {(recent.data?.items ?? []).map((w) => {
+                const canceled = w.status === "canceled";
+                return (
+                  <WeighingRow
+                    key={w.itemId}
+                    time={formatTime(w.createdAt)}
+                    title={`Comanda ${w.comandaNumber} · ${kg(w.netWeightGrams)} kg`}
+                    detail={w.createdByName ?? undefined}
+                    totalCents={w.totalCents}
+                    canceled={canceled}
+                    onCancel={canCancel && !canceled ? () => setCanceling({ itemId: w.itemId, description: describe(w.comandaNumber, w.netWeightGrams, w.totalCents) }) : undefined}
+                  />
+                );
+              })}
             </ul>
           </Card>
 

@@ -47,7 +47,8 @@ integração com ela.
   pesagem, se a pessoa puder abrir conta) ou inexistente.
 - O valor vem do preço do quilo do produto de pesagem (Configurações › Salão) e serve para conferir com o visor.
 - Lança com `POST /floor/comandas/{n}/weighings`, tara zero. O caixa recebe pelo hub (`tab`).
-- Últimas pesagens deste aparelho (localStorage, 16 h) e as pesagens da comanda consultada, com "Cancelar".
+- Últimas pesagens do dia da casa, de todos os aparelhos (`GET /floor/weighings`, inclusive canceladas), e as pesagens
+  da comanda consultada, com "Cancelar". As duas se atualizam pelo hub (`tab`, `comandas`); sem hub, a cada 5 s.
 - "Abrir este aparelho direto na Pesagem" guarda a página inicial do aparelho (`lib/session/home.ts`). Sem ela, pelo PIN:
   quem opera o caixa cai no Caixa; quem só pesa, na Pesagem.
 
