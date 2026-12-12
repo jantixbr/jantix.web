@@ -26,7 +26,10 @@ const MAX_WEIGHT_GRAMS = 20_000;
 const MAX_COMANDA_DIGITS = 5;
 /** Prato acima disso é raro: só avisa para conferir. */
 const HIGH_WEIGHT_GRAMS = 2000;
-const RECENT_KEY = "jx_recent_weighings";
+/** Uma lista por estabelecimento: quem entra em outra casa no mesmo aparelho não vê as pesagens da anterior. */
+const RECENT_KEY_PREFIX = "jx_recent_weighings";
+/** Chave antiga, sem o estabelecimento: misturava casas. É apagada na primeira leitura. */
+const LEGACY_RECENT_KEY = "jx_recent_weighings";
 const RECENT_MAX = 15;
 /** Some da lista depois de um turno (a lista é só deste aparelho). */
 const RECENT_TTL_MS = 16 * 60 * 60 * 1000;
@@ -46,18 +49,22 @@ export const kg = (grams: number) => (grams / 1000).toLocaleString("pt-BR", { mi
 
 const comandaKey = (number: number) => ["floor", "comanda", number] as const;
 
-function loadRecent(): Recent[] {
+const recentKey = (establishmentId: string) => `${RECENT_KEY_PREFIX}:${establishmentId}`;
+
+function loadRecent(establishmentId: string): Recent[] {
   try {
-    const list = JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? "[]") as Recent[];
+    window.localStorage.removeItem(LEGACY_RECENT_KEY);
+    const list = JSON.parse(window.localStorage.getItem(recentKey(establishmentId)) ?? "[]") as Recent[];
     return list.filter((r) => Date.now() - new Date(r.at).getTime() < RECENT_TTL_MS);
   } catch {
     return [];
   }
 }
 
-function saveRecent(list: Recent[]) {
+function saveRecent(establishmentId: string | null | undefined, list: Recent[]) {
+  if (!establishmentId) return;
   try {
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
+    window.localStorage.setItem(recentKey(establishmentId), JSON.stringify(list.slice(0, RECENT_MAX)));
   } catch {
     // Sem armazenamento: a lista vale só enquanto a tela estiver aberta.
   }
@@ -83,8 +90,14 @@ export function WeighingScreen() {
   const [canceling, setCanceling] = useState<{ itemId: string; description: string } | null>(null);
   const [deviceHome, setDeviceHome] = useState(false);
 
+  const establishmentId = session?.establishmentId ?? null;
+
+  // A lista é do estabelecimento da sessão: troca de casa (logout/login, outra aba) recarrega a lista certa.
   useEffect(() => {
-    setRecent(loadRecent());
+    setRecent(establishmentId ? loadRecent(establishmentId) : []);
+  }, [establishmentId]);
+
+  useEffect(() => {
     try {
       setDeviceHome(window.localStorage.getItem(DEVICE_HOME_KEY) === "/pesagem");
     } catch {
@@ -127,7 +140,7 @@ export function WeighingScreen() {
       if (item) {
         const next = [{ itemId: item.id, tabId: result.id, comanda: result.comandaNumber, grams, totalCents: item.totalCents, at: item.createdAt, by: session?.firstName ?? "" }, ...recent];
         setRecent(next);
-        saveRecent(next);
+        saveRecent(establishmentId, next);
       }
       setDone(`Comanda ${result.comandaNumber}: ${kg(grams)} kg · ${formatMoney(item?.totalCents ?? priceCents)} lançado.`);
       queryClient.setQueryData(comandaKey(result.comandaNumber), result);
@@ -189,7 +202,7 @@ export function WeighingScreen() {
     if (canceling?.itemId) {
       const next = recent.map((r) => (r.itemId === canceling.itemId ? { ...r, canceled: true } : r));
       setRecent(next);
-      saveRecent(next);
+      saveRecent(establishmentId, next);
     }
     queryClient.setQueryData(comandaKey(result.comandaNumber), result);
     queryClient.setQueryData(cashKeys.tab(result.id), result);

@@ -1,7 +1,7 @@
 "use client";
 
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { Service } from "@/lib/api/client";
 import { decodeAccessToken } from "@/lib/api/decodeAccessToken";
@@ -39,6 +39,11 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 
 const syncs = { account: createSessionSync("account"), device: createSessionSync("device") };
 
+/** Quem é a sessão: mudou isso, nada do cache anterior serve (outra conta, outro funcionário, outra casa). */
+export function sessionIdentity(info: SessionInfo | null) {
+  return info ? `${info.kind}:${info.id}:${info.establishmentId ?? ""}` : null;
+}
+
 function hasCookie(name: string) {
   return typeof document !== "undefined" && document.cookie.split("; ").some((c) => c === `${name}=1`);
 }
@@ -56,18 +61,29 @@ function SessionStateProvider({ mode, children }: { mode: SessionMode; children:
   const [isReady, setIsReady] = useState(false);
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const identity = useRef<string | null>(null);
 
+  /**
+   * Token novo (login, refresh ou outra aba). Se a identidade mudou (outra aba entrou em outra conta ou trocou de
+   * estabelecimento), o cache da sessão anterior é descartado antes de a tela renderizar com a nova.
+   */
   const applyToken = useCallback((accessToken: string) => {
     Service.setAccessToken(accessToken);
     const info = decodeAccessToken(accessToken);
+    const next = sessionIdentity(info);
+    if (identity.current !== null && identity.current !== next) {
+      queryClient.clear();
+    }
+    identity.current = next;
     setSession(info);
     return info;
-  }, []);
+  }, [queryClient]);
 
   const clearLocalSession = useCallback(() => {
     Service.removeAccessToken();
     Service.removeRefreshTokenHandler();
     queryClient.clear();
+    identity.current = null;
     setSession(null);
   }, [queryClient]);
 

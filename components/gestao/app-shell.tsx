@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 
 import { Logo } from "@/components/logo";
-import { useSession } from "@/components/session/session-provider";
+import { sessionIdentity, useSession } from "@/components/session/session-provider";
 import { TvStatus } from "@/components/tv/tv-status";
 import { BanknoteIcon, BoxIcon, CardIcon, ChartIcon, HomeIcon, ListIcon, LogOutIcon, ReceiptIcon, ScaleIcon, SettingsIcon, ShieldIcon, TrendIcon, UserCogIcon, UsersIcon } from "@/components/ui/icons";
 import { Permissions } from "@/lib/api/types/session";
@@ -101,7 +101,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       }
     >
       <SubscriptionNotice manager={can(Permissions.BillingManage)} />
-      {children}
+      {/* Outra conta ou outra casa: as telas remontam do zero, sem estado (seleção, rascunho) da sessão anterior. */}
+      <Fragment key={sessionIdentity(session)}>{children}</Fragment>
     </SideLayout>
   );
 }

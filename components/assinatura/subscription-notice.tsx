@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/components/session/session-provider";
 import { Dialog } from "@/components/ui/dialog";
 import { ClockIcon, LockIcon, PixIcon, XIcon } from "@/components/ui/icons";
 import { Subscription } from "@/lib/api/types/billing";
@@ -99,7 +100,9 @@ export function SubscriptionNotice({ manager }: { manager: boolean }) {
 function TrialBanner({ subscription }: { subscription: Subscription }) {
   const end = subscription.trialEndsAt ?? subscription.currentPeriodEnd;
   const left = daysLeft(end);
-  const key = `jx_trial_banner_${new Date().toISOString().slice(0, 10)}`;
+  const { session } = useSession();
+  // Por estabelecimento: fechar o aviso de uma casa não esconde o de outra no mesmo navegador.
+  const key = `jx_trial_banner_${session?.establishmentId ?? ""}_${new Date().toISOString().slice(0, 10)}`;
   const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
