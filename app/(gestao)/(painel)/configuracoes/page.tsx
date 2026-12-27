@@ -4,7 +4,7 @@ import { DevicesSection } from "@/components/gestao/devices-section";
 import { FloorSettings } from "@/components/gestao/floor-settings";
 import { ComandasSettings, RestaurantSettings } from "@/components/gestao/restaurant-settings";
 import { PageHeader } from "@/components/gestao/app-shell";
-import { ScreensSettings } from "@/components/gestao/screens-settings";
+import { ScreensSettings, WaiterSettings } from "@/components/gestao/screens-settings";
 
 export const metadata: Metadata = { title: "Configurações" };
 
@@ -22,6 +22,7 @@ export default function ConfiguracoesPage() {
         <ComandasSettings />
         <FloorSettings />
         <ScreensSettings />
+        <WaiterSettings />
         <DevicesSection />
       </div>
     </>

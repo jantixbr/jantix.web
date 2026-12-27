@@ -17,6 +17,10 @@ export type EstablishmentSettings = {
   /** EQ-11. day: 0 = domingo … 6 = sábado. */
   openingHours: OpeningHoursDay[];
   onboarding: Onboarding;
+  /** Metas: item entregue até N minutos depois de pronto conta como "Entrega no tempo" (MT-08). */
+  deliveryOnTimeMinutes: number;
+  /** EQ-17: avisar o garçom no celular quando o pedido dele fica pronto. */
+  notifyWaiterOnReady: boolean;
 };
 
 export type OpeningHoursDay = { day: number; opens: string; closes: string };

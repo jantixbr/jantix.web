@@ -9,12 +9,19 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { parseApiError } from "@/lib/api/parseApiError";
-import { Tab } from "@/lib/api/types/floor";
+import { CancelReasonCode, Tab } from "@/lib/api/types/floor";
 import { Permissions } from "@/lib/api/types/session";
 import { FloorService } from "@/lib/services/FloorService";
 import { cn } from "@/lib/utils";
 
-const REASONS = ["Comanda errada", "Peso errado", "Lançado duas vezes", "Cliente desistiu"];
+/** Motivos comuns com o código que a API guarda (os de erro de lançamento contam na meta de cancelamentos, MT-08). */
+const REASONS: Record<string, CancelReasonCode> = {
+  "Comanda errada": "wrong_tab",
+  "Peso errado": "wrong_weight",
+  "Lançado duas vezes": "duplicate",
+  "Lançado errado": "wrong_entry",
+  "Cliente desistiu": "gave_up",
+};
 
 /** Quem pode pedir o cancelamento (a API aceita quem lança pedido ou quem cancela item). */
 export function useCanCancelItems() {
@@ -39,7 +46,7 @@ export function CancelItemDialog({ itemId, description, onClose, onDone }: {
   const [pin, setPin] = useState("");
 
   const cancel = useMutation({
-    mutationFn: () => FloorService.cancelItem(itemId, reason.trim(), needsPin ? pin : null),
+    mutationFn: () => FloorService.cancelItem(itemId, reason.trim(), needsPin ? pin : null, REASONS[reason.trim()] ?? "other"),
     onSuccess: onDone,
   });
   const error = cancel.error ? parseApiError(cancel.error) : null;
@@ -54,7 +61,7 @@ export function CancelItemDialog({ itemId, description, onClose, onDone }: {
     <Dialog title="Cancelar lançamento?" description={description} onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Motivos comuns">
-          {REASONS.map((r) => (
+          {Object.keys(REASONS).map((r) => (
             <button key={r} type="button" onClick={() => setReason(r)} aria-pressed={reason === r}
               className={cn("h-10 rounded-full px-4 text-sm font-semibold ring-1 ring-inset ring-gray-450",
                 reason === r ? "bg-black-800 text-white ring-black-800" : "bg-white hover:bg-gray-200")}>

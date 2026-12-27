@@ -74,3 +74,66 @@ export function ScreensSettings() {
     </Card>
   );
 }
+
+/**
+ * EQ-17: "Avisar o garçom" quando o pedido dele fica pronto (vale para todos os celulares da casa; cada celular ainda
+ * pode desligar a vibração no Perfil). MT-08: minutos da meta "Entrega no tempo".
+ */
+export function WaiterSettings() {
+  const queryClient = useQueryClient();
+  const settings = useQuery({ queryKey: KEY, queryFn: () => EstablishmentService.settings() });
+  const [notify, setNotify] = useState(true);
+  const [delivery, setDelivery] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (settings.data) {
+      setNotify(settings.data.notifyWaiterOnReady);
+      setDelivery(String(settings.data.deliveryOnTimeMinutes));
+    }
+  }, [settings.data]);
+
+  const save = useMutation({
+    mutationFn: () => EstablishmentService.updateSettings({ notifyWaiterOnReady: notify, deliveryOnTimeMinutes: Number(delivery) }),
+    onSuccess: (data) => {
+      queryClient.setQueryData(KEY, data);
+      setSaved(true);
+    },
+  });
+  const error = save.error ? parseApiError(save.error) : null;
+  const fields = error?.fieldErrors() ?? {};
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setSaved(false);
+    save.mutate();
+  }
+
+  return (
+    <Card aria-labelledby="garcom">
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <div>
+          <h2 id="garcom" className="text-lg font-bold">Garçom</h2>
+          <p className="text-sm text-gray-700">Aviso de pedido pronto no celular e o tempo que conta para a meta de entrega.</p>
+        </div>
+        <label className="flex items-center gap-3">
+          <button type="button" role="switch" aria-checked={notify} onClick={() => setNotify((v) => !v)}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition ${notify ? "bg-support-green" : "bg-gray-450"}`}>
+            <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition ${notify ? "left-[1.375rem]" : "left-0.5"}`} />
+          </button>
+          <span>
+            <span className="block font-semibold">Avisar o garçom quando o pedido dele ficar pronto</span>
+            <span className="block text-sm text-gray-700">O celular vibra e mostra uma faixa, só com o app aberto. Cada celular ainda pode desligar a vibração.</span>
+          </span>
+        </label>
+        <div className="max-w-xs">
+          <Field label="Entrega no tempo (min)" type="number" min={1} max={60} value={delivery} onChange={(e) => setDelivery(e.target.value)}
+            hint="Item levado à mesa até este tempo depois de ficar pronto conta na meta." error={fields.deliveryOnTimeMinutes} />
+        </div>
+        {error && Object.keys(fields).length === 0 && <Notice tone="error">{error.firstMessage()}</Notice>}
+        {saved && <Notice tone="success">Salvo.</Notice>}
+        <Button type="submit" loading={save.isPending} disabled={!settings.data} className="self-start">Salvar</Button>
+      </form>
+    </Card>
+  );
+}

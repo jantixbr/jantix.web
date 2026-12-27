@@ -1,7 +1,7 @@
 import { Service } from "@/lib/api/client";
 import { ApiResult } from "@/lib/api/types/ApiResult";
 import { ListResponse } from "@/lib/api/types/common";
-import { ComandaLayout, ItemStatus, ReadyBoard, Station, StationQueue, Tab, TabHistory, Weighing } from "@/lib/api/types/floor";
+import { CancelReasonCode, ComandaLayout, ItemStatus, ReadyBoard, Station, StationQueue, Tab, TabHistory, Weighing } from "@/lib/api/types/floor";
 
 /** Salão: telas grandes (fila da estação e painel do cliente), caixa e pesagem. */
 export class FloorService extends Service {
@@ -86,8 +86,8 @@ export class FloorService extends Service {
   }
 
   /** Cancela um item com motivo (vai para a auditoria). Sem a permissão de cancelar, o PIN de quem tem. */
-  static cancelItem(itemId: string, reason: string, approverPin: string | null) {
-    return this.request(() => this.client.post<ApiResult<Tab>>(`/floor/items/${itemId}/cancel`, { reason, approverPin }));
+  static cancelItem(itemId: string, reason: string, approverPin: string | null, reasonCode: CancelReasonCode = "other") {
+    return this.request(() => this.client.post<ApiResult<Tab>>(`/floor/items/${itemId}/cancel`, { reason, approverPin, reasonCode }));
   }
 
   /** CX-34: só o Admin reabre, com motivo. */

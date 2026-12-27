@@ -21,6 +21,8 @@ export type SaveStaffPayload = {
   roles?: string[];
   pin?: string | null;
   status?: StaffStatus;
+  /** Data de início (FP-06), aaaa-mm-dd. */
+  hiredAt?: string | null;
 };
 
 export type RolePermissions = { role: string; label: string; permissions: string[]; customized: boolean };

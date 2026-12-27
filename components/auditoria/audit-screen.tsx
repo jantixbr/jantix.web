@@ -89,6 +89,14 @@ export function describe(entry: AuditEntry, data: Data): string {
       return `Comandas ${Array.isArray(data.comandas) ? (data.comandas as unknown[]).join(", ") : ""} · ${money(data.amountCents)}`;
     case "stock_produced":
       return `${data.consumed} ${num(data.consumed) === 1 ? "insumo usado" : "insumos usados"} → ${data.produced} ${num(data.produced) === 1 ? "item feito" : "itens feitos"} · custo ${money(data.costCents)}`;
+    case "staff_paid": {
+      const days = String(data.days ?? "").replace(".", ",");
+      const method = data.method === "pix" ? "Pix" : data.method === "cash_drawer" ? "dinheiro do caixa" : "dinheiro";
+      return `${data.name ?? "Funcionário"}: ${money(data.totalCents)} por ${method} · ${days} ${days === "1" ? "dia" : "dias"}`;
+    }
+    case "staff_adjustment":
+    case "staff_adjustment_deleted":
+      return `${data.name ? `${data.name}: ` : ""}${data.kind === "advance" ? "vale" : data.kind === "bonus" ? "bônus" : "extra"} de ${money(data.amountCents)}`;
     default:
       return entry.entity;
   }

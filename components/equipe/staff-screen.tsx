@@ -11,8 +11,14 @@ import { Notice } from "@/components/ui/notice";
 import { parseApiError } from "@/lib/api/parseApiError";
 import { Permissions } from "@/lib/api/types/session";
 import { RolePermissions, StaffMember, StaffStatus, STATUS_LABELS } from "@/lib/api/types/staff";
+import { formatMoney } from "@/lib/money";
 import { StaffService } from "@/lib/services/StaffService";
+import { WorkforceService } from "@/lib/services/WorkforceService";
 import { cn } from "@/lib/utils";
+
+import { Kpi } from "@/components/estoque/shared";
+
+import { formatDays, PayStatusBadge, TeamTabs, weekLabel, workforceKeys } from "./shared";
 
 export const staffKeys = { list: ["staff", "list"] as const, roles: ["staff", "roles"] as const };
 
@@ -44,69 +50,104 @@ export const PERMISSION_LABELS: { code: string; label: string }[] = [
 const STATUSES: StaffStatus[] = ["active", "day_off", "inactive"];
 
 /**
- * Equipe (EQ-01 a EQ-04): funcionários com função, acesso e situação (Ativo, Folga, Inativo; folga não bloqueia o PIN,
- * inativo bloqueia na hora sem apagar o histórico) e o quadro do que cada função pode fazer, ajustável pelo dono.
+ * Equipe · Funcionários (EQ-01 a EQ-04, FP-01 a FP-05): indicadores da semana, a tabela com função, diária, dias da
+ * semana, valor a receber e situação do pagamento, o acesso (PIN) e a situação (Ativo, Folga, Inativo; folga não
+ * bloqueia o PIN, inativo bloqueia na hora sem apagar o histórico). Embaixo, o quadro do que cada função pode fazer.
  */
 export function StaffScreen() {
   const queryClient = useQueryClient();
   const staff = useQuery({ queryKey: staffKeys.list, queryFn: () => StaffService.list() });
+  const week = useQuery({ queryKey: workforceKeys.week(), queryFn: () => WorkforceService.week() });
+  const byId = new Map((week.data?.staff ?? []).map((w) => [w.staffMemberId, w]));
 
   const setStatus = useMutation({
     mutationFn: ({ id, status }: { id: string; status: StaffStatus }) => StaffService.update(id, { status }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: staffKeys.list }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: staffKeys.list });
+      queryClient.invalidateQueries({ queryKey: workforceKeys.all });
+    },
   });
+
+  const w = week.data;
+  const daily = w?.staff.filter((s) => s.dailyRateCents !== null).length ?? 0;
 
   return (
     <>
       <PageHeader
         title="Equipe"
-        description="Quem trabalha na casa e o que cada um vê."
         actions={
-          <Link href="/equipe/novo" className="inline-flex h-12 items-center gap-2 rounded-xl bg-black-800 px-5 font-semibold text-white hover:bg-black-700">
-            <PlusIcon className="size-5" /> Adicionar funcionário
-          </Link>
+          <div className="flex gap-3">
+            <Link href="/equipe/presenca" className="inline-flex h-12 items-center gap-2 rounded-xl px-5 font-semibold ring-1 ring-inset ring-gray-450 hover:bg-gray-200">
+              <CheckIcon className="size-5" /> Marcar presença de hoje
+            </Link>
+            <Link href="/equipe/novo" className="inline-flex h-12 items-center gap-2 rounded-xl bg-black-800 px-5 font-semibold text-white hover:bg-black-700">
+              <PlusIcon className="size-5" /> Adicionar funcionário
+            </Link>
+          </div>
         }
       />
+      <TeamTabs active="/equipe" />
 
       {staff.error && <Notice tone="error" className="mb-6">{parseApiError(staff.error).firstMessage()}</Notice>}
       {setStatus.error && <Notice tone="error" className="mb-6">{parseApiError(setStatus.error).firstMessage()}</Notice>}
 
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <Kpi label="Pessoas na equipe" value={w ? String(w.peopleCount) : "…"} hint={w ? `${daily} ${daily === 1 ? "recebe" : "recebem"} por diária` : undefined} />
+        <Kpi label="Dias trabalhados na semana" value={w ? formatDays(w.totalDays) : "…"} hint={w ? `Soma de todos · ${weekLabel(w.start, w.end).replace("Semana de ", "")}` : undefined} />
+        <Kpi label="Falta pagar na semana" value={w ? formatMoney(w.dueCents) : "…"} hint={w ? `${formatMoney(w.paidCents)} já pago` : undefined} />
+      </div>
+
       <Card className="mb-6 p-0">
-        <div className="overflow-x-auto"><table className="w-full text-sm min-w-[36rem]">
+        <div className="overflow-x-auto"><table className="w-full text-sm min-w-[60rem]">
           <thead>
             <tr className="border-b border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
               <th className="px-5 py-3 font-semibold">Nome</th>
-              <th className="py-3 font-semibold">Função</th>
+              <th className="py-3 font-semibold">Cargo</th>
+              <th className="py-3 text-right font-semibold">Valor do dia</th>
+              <th className="py-3 text-right font-semibold">Dias</th>
+              <th className="py-3 text-right font-semibold">A receber</th>
+              <th className="py-3 pl-4 font-semibold">Pagamento</th>
               <th className="py-3 font-semibold">Acesso</th>
               <th className="py-3 font-semibold">Situação</th>
               <th className="px-5 py-3 text-right font-semibold"><span className="sr-only">Ações</span></th>
             </tr>
           </thead>
           <tbody>
-            {staff.isLoading && <tr><td colSpan={5} className="px-5 py-8 text-center text-gray-700">Carregando…</td></tr>}
-            {(staff.data?.items ?? []).map((member) => (
-              <tr key={member.id} className={cn("border-b border-gray-400 last:border-0", member.status === "inactive" && "text-gray-600")}>
-                <td className="px-5 py-3">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-bold">{initials(member.name)}</span>
-                    <div>
-                      <p className="font-semibold">{member.name}</p>
-                      {member.phone && <p className="text-xs text-gray-700">{formatPhone(member.phone)}</p>}
+            {staff.isLoading && <tr><td colSpan={9} className="px-5 py-8 text-center text-gray-700">Carregando…</td></tr>}
+            {(staff.data?.items ?? []).map((member) => {
+              const pay = byId.get(member.id);
+              const noRate = !pay || pay.dailyRateCents === null;
+              return (
+                <tr key={member.id} className={cn("border-b border-gray-400 last:border-0", member.status === "inactive" && "text-gray-600")}>
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-bold">{initials(member.name)}</span>
+                      <div>
+                        <Link href={`/equipe/${member.id}`} className="font-semibold hover:underline">{member.name}</Link>
+                        {member.phone && <p className="text-xs text-gray-700">{formatPhone(member.phone)}</p>}
+                      </div>
                     </div>
-                  </div>
-                </td>
-                <td className="py-3">{roleLabel(member.roles)}</td>
-                <td className="py-3 text-gray-700">{access(member)}</td>
-                <td className="py-3">
-                  <StatusPicker value={member.status} disabled={setStatus.isPending} onChange={(status) => setStatus.mutate({ id: member.id, status })} name={member.name} />
-                </td>
-                <td className="px-5 py-3 text-right">
-                  <Link href={`/equipe/${member.id}`} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold hover:bg-gray-200">
-                    <PencilIcon className="size-4" /> Editar
-                  </Link>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="py-3">{roleLabel(member.roles)}</td>
+                  <td className="py-3 text-right tabular-nums">{noRate ? "—" : formatMoney(pay.dailyRateCents!)}</td>
+                  <td className="py-3 text-right tabular-nums">{pay ? formatDays(pay.daysWorked) : "—"}</td>
+                  <td className="py-3 text-right font-semibold tabular-nums">{noRate || !pay ? "—" : formatMoney(Math.max(pay.dueCents, 0))}</td>
+                  <td className="py-3 pl-4">{pay ? <PayStatusBadge status={pay.payStatus} /> : "—"}</td>
+                  <td className="py-3 text-gray-700">{access(member)}</td>
+                  <td className="py-3">
+                    <StatusPicker value={member.status} disabled={setStatus.isPending} onChange={(status) => setStatus.mutate({ id: member.id, status })} name={member.name} />
+                  </td>
+                  <td className="px-5 py-3 text-right">
+                    <div className="flex justify-end gap-1">
+                      <Link href={`/equipe/${member.id}`} className="inline-flex items-center rounded-lg px-2.5 py-1.5 font-semibold hover:bg-gray-200">Detalhe</Link>
+                      <Link href={`/equipe/${member.id}/editar`} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold hover:bg-gray-200">
+                        <PencilIcon className="size-4" /> Editar
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table></div>
       </Card>

@@ -143,3 +143,6 @@ export type TabHistory = {
 
 /** Faixa das comandas ativas (AS-09, EQ-14). */
 export type ComandaLayout = { start: number; end: number; total: number };
+
+/** Motivo padronizado do cancelamento de item (MT-08). */
+export type CancelReasonCode = "wrong_entry" | "gave_up" | "dropped" | "wrong_tab" | "wrong_weight" | "duplicate" | "other";
