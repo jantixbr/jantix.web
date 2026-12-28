@@ -20,3 +20,64 @@
 
 /* Landing (app/page.tsx): <details> sem marcador. */
 .jx-landing summary::-webkit-details-marker { display: none; }
+
+/*
+ * Banner da landing (components/landing/hero.tsx). Todas as partes usam o mesmo ciclo de 9 s para ficar em sincronia:
+ * 30% fica pronto · 55% fecha a conta · 60% o faturamento sobe · 94% recomeça.
+ * O estado sem animação é a cena parada, então quem pede movimento reduzido não perde conteúdo.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .jx-hero { animation: jx-hero-enter 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .jx-hero-before { animation: jx-hero-before 9s ease-in-out infinite; }
+  .jx-hero-after { animation: jx-hero-after 9s ease-in-out infinite; }
+  .jx-hero-ready { animation: jx-hero-ready 9s ease-in-out infinite; }
+  .jx-hero-press { animation: jx-hero-press 9s ease-in-out infinite; }
+  .jx-hero-total-old { animation: jx-hero-total-old 9s ease-in-out infinite; }
+  .jx-hero-total-new { animation: jx-hero-total-new 9s ease-in-out infinite; }
+  .jx-hero-today { animation: jx-hero-today 9s ease-in-out infinite; }
+  .jx-hero-bar { animation: jx-hero-bar 600ms ease-out backwards; }
+  /* Passar o mouse pausa o ciclo. */
+  .jx-hero:hover [class*="jx-hero-"] { animation-play-state: paused; }
+}
+
+@keyframes jx-hero-enter { from { transform: translateY(28px) scale(0.97); } }
+@keyframes jx-hero-bar { from { transform: scaleY(0); } }
+@keyframes jx-hero-before {
+  0%, 30% { opacity: 1; transform: none; }
+  10%, 20% { transform: scale(1.06); }
+  15% { transform: none; }
+  33%, 94% { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes jx-hero-after {
+  0%, 30% { opacity: 0; transform: scale(0.8); }
+  34% { opacity: 1; transform: scale(1.15); }
+  38%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes jx-hero-ready {
+  0%, 33% { opacity: 0; transform: scale(0.8); }
+  37% { opacity: 1; transform: scale(1.12); }
+  41%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes jx-hero-press {
+  0%, 53%, 59%, 100% { transform: none; background-color: #18181B; /* black.800 */ }
+  56% { transform: scale(0.95); background-color: #3F3F46; /* black.600 */ }
+}
+@keyframes jx-hero-total-old {
+  0%, 59% { opacity: 1; transform: none; }
+  62%, 94% { opacity: 0; transform: translateY(-10px); }
+  95% { opacity: 0; transform: none; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes jx-hero-total-new {
+  0%, 60% { opacity: 0; transform: translateY(10px); }
+  64%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes jx-hero-today {
+  0%, 60%, 100% { transform: scaleY(0.6); }
+  66% { transform: scaleY(1.08); }
+  70%, 94% { transform: none; }
+}
