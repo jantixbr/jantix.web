@@ -15,7 +15,10 @@ export type AuditAction =
   | "stock_adjusted"
   | "price_changed"
   | "tabs_paid_together"
-  | "stock_produced";
+  | "stock_produced"
+  | "staff_paid"
+  | "staff_adjustment"
+  | "staff_adjustment_deleted";
 
 export const AUDIT_LABELS: Record<AuditAction, string> = {
   item_canceled: "Item cancelado",
@@ -33,6 +36,9 @@ export const AUDIT_LABELS: Record<AuditAction, string> = {
   price_changed: "Preço alterado",
   tabs_paid_together: "Comandas pagas juntas",
   stock_produced: "Produção",
+  staff_paid: "Pagamento da equipe",
+  staff_adjustment: "Vale ou extra",
+  staff_adjustment_deleted: "Vale ou extra apagado",
 };
 
 /** EQ-21. data é o JSON da ação; o motivo vem em "reason". */

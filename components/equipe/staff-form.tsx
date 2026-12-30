@@ -12,9 +12,13 @@ import { ArrowLeftIcon, CheckIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { parseApiError } from "@/lib/api/parseApiError";
 import { StaffMember, StaffStatus, STATUS_LABELS } from "@/lib/api/types/staff";
+import { PayFrequency } from "@/lib/api/types/workforce";
+import { moneyInput, parseMoney } from "@/lib/money";
 import { StaffService } from "@/lib/services/StaffService";
+import { WorkforceService } from "@/lib/services/WorkforceService";
 import { cn } from "@/lib/utils";
 
+import { FREQUENCY_LABELS, workforceKeys } from "./shared";
 import { formatPhone, staffKeys } from "./staff-screen";
 
 /** EQ-06: cada função com o que a pessoa vê. */
@@ -35,8 +39,9 @@ export function toE164(text: string) {
 }
 
 /**
- * Novo funcionário e edição (EQ-05 a EQ-10): nome, WhatsApp, função em cartões e PIN de 4 números gerado pelo servidor
- * ("Gerar outro"). O PIN aparece na tela para o dono passar à pessoa (sem envio pelo WhatsApp no MVP).
+ * Novo funcionário e edição (EQ-05 a EQ-10, FP-06 a FP-10): nome, WhatsApp, data de início, cargo em cartões, PIN de
+ * 4 números gerado pelo servidor ("Gerar outro"), valor do dia (obrigatório para quem não é Admin), frequência de
+ * pagamento, chave Pix e quanto vale a meia diária. Diária nova vale a partir de hoje (FP-11).
  */
 export function StaffForm({ memberId }: { memberId?: string }) {
   const router = useRouter();
@@ -50,6 +55,20 @@ export function StaffForm({ memberId }: { memberId?: string }) {
   const [status, setStatus] = useState<StaffStatus>("active");
   const [pin, setPin] = useState<string | null>(null);
   const [created, setCreated] = useState<{ member: StaffMember; pin: string | null } | null>(null);
+  const [hiredAt, setHiredAt] = useState("");
+  const [rate, setRate] = useState("");
+  const [frequency, setFrequency] = useState<PayFrequency>("weekly");
+  const [pixKey, setPixKey] = useState("");
+  const [halfPercent, setHalfPercent] = useState("50");
+
+  const profile = useQuery({ queryKey: workforceKeys.profile(memberId ?? ""), queryFn: () => WorkforceService.payProfile(memberId!), enabled: !!memberId });
+  useEffect(() => {
+    if (!profile.data) return;
+    setRate(profile.data.dailyRateCents !== null ? moneyInput(profile.data.dailyRateCents) : "");
+    setFrequency(profile.data.frequency);
+    setPixKey(profile.data.pixKey ?? "");
+    setHalfPercent(String(profile.data.halfDayPercent));
+  }, [profile.data]);
 
   useEffect(() => {
     if (!member) return;
@@ -57,6 +76,7 @@ export function StaffForm({ memberId }: { memberId?: string }) {
     setPhone(member.phone ? formatPhone(member.phone) : "");
     setRole(member.roles[0] ?? "waiter");
     setStatus(member.status);
+    setHiredAt(member.hiredAt ?? "");
   }, [member]);
 
   const suggest = useMutation({ mutationFn: () => StaffService.suggestPin(), onSuccess: (r) => setPin(r.pin) });
@@ -66,18 +86,35 @@ export function StaffForm({ memberId }: { memberId?: string }) {
     if (!memberId && pin === null && suggest.isIdle) suggest.mutate();
   }, [memberId, pin, suggest]);
 
+  const rateCents = rate.trim() ? parseMoney(rate) : null;
+  const half = Number(halfPercent);
+  const isAdmin = role === "admin";
+  const rateMissing = !isAdmin && (rateCents === null || rateCents <= 0);
+  const halfInvalid = !Number.isInteger(half) || half < 1 || half > 100;
+
   const save = useMutation({
     mutationFn: async () => {
-      const payload = { name: name.trim(), phone: toE164(phone), roles: [role] };
-      if (!memberId) return { member: await StaffService.create({ ...payload, pin }), pin };
-      let saved = await StaffService.update(memberId, { ...payload, status });
-      if (pin) saved = await StaffService.setPin(memberId, pin);
+      const payload = { name: name.trim(), phone: toE164(phone), roles: [role], hiredAt: hiredAt || null };
+      let saved: StaffMember;
+      if (!memberId) saved = await StaffService.create({ ...payload, pin });
+      else {
+        saved = await StaffService.update(memberId, { ...payload, status });
+        if (pin) saved = await StaffService.setPin(memberId, pin);
+      }
+      // FP-08 a FP-10: o perfil de pagamento vai logo depois; se falhar, o funcionário já existe e dá para corrigir na edição.
+      await WorkforceService.savePayProfile(saved.id, {
+        dailyRateCents: rateCents && rateCents > 0 ? rateCents : null,
+        frequency,
+        pixKey: pixKey.trim() || null,
+        halfDayPercent: half,
+      });
       return { member: saved, pin };
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
+      queryClient.invalidateQueries({ queryKey: workforceKeys.all });
       if (memberId && !result.pin) {
-        router.push("/equipe");
+        router.push(`/equipe/${memberId}`);
         return;
       }
       setCreated(result);
@@ -126,6 +163,7 @@ export function StaffForm({ memberId }: { memberId?: string }) {
         <Card className="grid gap-4 sm:grid-cols-2">
           <Field label="Nome" hint="É o que aparece na tela de entrada do app." value={name} onChange={(e) => setName(e.target.value)} maxLength={120} error={fields.name} autoFocus={!memberId} />
           <Field label="WhatsApp" type="tel" placeholder="(62) 99999-8888" value={phone} onChange={(e) => setPhone(e.target.value)} error={fields.phone} />
+          <Field label="Data de início" type="date" value={hiredAt} onChange={(e) => setHiredAt(e.target.value)} error={fields.hiredAt} />
         </Card>
 
         <Card>
@@ -141,6 +179,36 @@ export function StaffForm({ memberId }: { memberId?: string }) {
             ))}
           </div>
           {fields.roles && <p className="mt-2 text-sm text-support-red">{fields.roles}</p>}
+        </Card>
+
+        <Card>
+          <h2 className="mb-1 font-display text-xl">Pagamento</h2>
+          <p className="mb-4 text-sm text-gray-700">
+            {isAdmin ? "O dono pode ficar sem diária." : "Valor de um dia trabalhado. Se mudar depois, vale a partir do dia da mudança."}
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={isAdmin ? "Valor do dia (opcional)" : "Valor do dia (R$)"} inputMode="decimal" placeholder="80,00" value={rate}
+              onChange={(e) => setRate(e.target.value)} error={rate.trim() && (rateCents === null || rateCents < 0) ? "Valor inválido." : undefined} />
+            <Field label="Meia diária (% da diária)" inputMode="numeric" value={halfPercent} onChange={(e) => setHalfPercent(e.target.value.replace(/\D/g, "").slice(0, 3))}
+              hint={!halfInvalid && rateCents ? `Meia diária: R$ ${moneyInput(Math.round((rateCents * half) / 100))}` : undefined} error={halfInvalid ? "De 1 a 100." : undefined} />
+            <Field label="Chave Pix (opcional)" value={pixKey} onChange={(e) => setPixKey(e.target.value)} maxLength={140} />
+            <div className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold">Recebe por</span>
+              <div role="radiogroup" aria-label="Frequência de pagamento" className="grid grid-cols-4 gap-1 rounded-xl bg-gray-200 p-1">
+                {(Object.keys(FREQUENCY_LABELS) as PayFrequency[]).map((f) => (
+                  <button key={f} type="button" role="radio" aria-checked={frequency === f} onClick={() => setFrequency(f)}
+                    className={cn("h-10 rounded-lg text-sm font-semibold", frequency === f ? "bg-black-800 text-white" : "hover:bg-white")}>
+                    {FREQUENCY_LABELS[f]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          {profile.data && profile.data.history.length > 1 && (
+            <p className="mt-3 text-xs text-gray-700">
+              Diárias anteriores: {profile.data.history.slice(1).map((h) => `R$ ${moneyInput(h.dailyRateCents)} desde ${h.validFrom.split("-").reverse().join("/")}`).join(" · ")}
+            </p>
+          )}
         </Card>
 
         <Card className="flex flex-wrap items-center justify-between gap-4">
@@ -178,8 +246,8 @@ export function StaffForm({ memberId }: { memberId?: string }) {
 
         {error && Object.keys(fields).length === 0 && <Notice tone="error">{error.firstMessage()}</Notice>}
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="secondary" size="lg" onClick={() => router.push("/equipe")}>Cancelar</Button>
-          <Button type="submit" size="lg" loading={save.isPending} disabled={!name.trim() || (!memberId && !pin)}>
+          <Button type="button" variant="secondary" size="lg" onClick={() => router.push(memberId ? `/equipe/${memberId}` : "/equipe")}>Cancelar</Button>
+          <Button type="submit" size="lg" loading={save.isPending} disabled={!name.trim() || (!memberId && !pin) || rateMissing || halfInvalid}>
             {!save.isPending && <CheckIcon className="size-5" />} {memberId ? "Salvar" : "Adicionar à equipe"}
           </Button>
         </div>

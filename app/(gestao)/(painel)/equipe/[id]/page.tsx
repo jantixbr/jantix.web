@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { StaffForm } from "@/components/equipe/staff-form";
+import { StaffDetail } from "@/components/equipe/staff-detail";
 
-export const metadata: Metadata = { title: "Editar funcionário" };
+export const metadata: Metadata = { title: "Funcionário" };
 
-export default function EditarFuncionarioPage({ params }: { params: { id: string } }) {
-  return <StaffForm memberId={params.id} />;
+export default function FuncionarioPage({ params }: { params: { id: string } }) {
+  return <StaffDetail memberId={params.id} />;
 }
