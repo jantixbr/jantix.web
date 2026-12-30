@@ -98,7 +98,7 @@ export function StaffScreen() {
       </div>
 
       <Card className="mb-6 p-0">
-        <div className="overflow-x-auto"><table className="w-full text-sm min-w-[60rem]">
+        <div className="relative overflow-x-auto"><table className="w-full text-sm min-w-[60rem]">
           <thead>
             <tr className="border-b border-gray-400 text-left text-xs uppercase tracking-wide text-gray-700">
               <th className="px-5 py-3 font-semibold">Nome</th>

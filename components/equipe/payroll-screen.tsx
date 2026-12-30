@@ -84,7 +84,7 @@ export function PayrollScreen() {
           <h2 className="font-display text-xl">Pagamento da semana</h2>
           {data && <WeekPicker start={data.start} end={data.end} onChange={(s) => { setStart(s); setDone(null); }} />}
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[52rem] text-sm">
             <thead>
               <tr className="border-y border-gray-400 text-left text-xs text-gray-700">
