@@ -10,7 +10,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Lidas no build: NEXT_PUBLIC_* entram no bundle; API_URL e STORAGE_ORIGIN vão para o
 # manifesto de rewrites e headers (CSP). Nenhuma delas é segredo.
-ARG NEXT_PUBLIC_SITE_URL=https://jantix.com.br
+ARG NEXT_PUBLIC_SITE_URL=https://www.jantix.com.br
 ARG NEXT_PUBLIC_HUB_URL
 ARG API_URL
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_HUB_URL=$NEXT_PUBLIC_HUB_URL API_URL=$API_URL NEXT_TELEMETRY_DISABLED=1

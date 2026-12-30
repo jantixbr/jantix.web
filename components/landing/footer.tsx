@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Logo } from "@/components/logo";
 import { Container } from "@/components/landing/ui";
 import { nav } from "@/lib/landing";
@@ -16,6 +18,8 @@ export function Footer() {
               {item.label}
             </a>
           ))}
+          <Link href="/termos" className="hover:text-signal-400">Termos de Uso</Link>
+          <Link href="/privacidade" className="hover:text-signal-400">Privacidade</Link>
           <span className="text-gray-550">jantix.com.br</span>
         </nav>
       </Container>

@@ -9,6 +9,8 @@ export const links = {
 export const plan = {
   name: "Plano Jantix",
   price: "R$ 120",
+  /** Mesmo preço, para os dados estruturados (Google). */
+  priceValue: 120,
   period: "/mês",
   includes: [
     "Pedidos e comandas",
@@ -78,7 +80,7 @@ export const steps: Item[] = [
 export const features: Item[] = [
   {
     icon: "receipt",
-    title: "Pedidos e comandas",
+    title: "Comanda eletrônica e pedidos",
     text: "Comandas numeradas, pedidos pelo celular, histórico de cada cliente.",
   },
   {
@@ -110,16 +112,24 @@ export const features: Item[] = [
   },
 ];
 
-export const segments = ["Jantinhas", "Pequenos restaurantes", "Marmitarias", "Delivery", "Lanchonetes"];
+export const segments = ["Jantinhas", "Espetinhos", "Pequenos restaurantes", "Marmitarias", "Delivery", "Lanchonetes"];
 
 export const faq = [
+  {
+    q: "O que é uma comanda eletrônica?",
+    a: "É a comanda de papel no celular. O garçom lança o pedido, ele aparece na hora para a churrasqueira ou a cozinha, e o caixa recebe a conta já somada.",
+  },
+  {
+    q: "Quanto custa? Tem teste grátis?",
+    a: "Custa R$ 120 por mês, com tudo incluso, e os primeiros 14 dias são grátis. Você pode cancelar quando quiser.",
+  },
   {
     q: "Tem taxa por pedido?",
     a: "Não. O valor é fixo: R$ 120 por mês, sem taxas escondidas.",
   },
   {
     q: "Serve para o meu tipo de negócio?",
-    a: "A Jantix foi feita para jantinhas, pequenos restaurantes, marmitarias e operações de delivery.",
+    a: "A Jantix foi feita para jantinhas, espetinhos, pequenos restaurantes, marmitarias e operações de delivery.",
   },
   {
     q: "Em quais aparelhos funciona?",
@@ -132,5 +142,9 @@ export const faq = [
   {
     q: "Preciso entender de tecnologia?",
     a: "Não. As telas têm letras grandes, botões fáceis de tocar e uma decisão por vez.",
+  },
+  {
+    q: "A Jantix emite nota fiscal?",
+    a: "Não. A Jantix cuida da gestão: comandas, caixa, estoque e financeiro. A emissão de nota ou cupom fiscal continua no seu sistema fiscal.",
   },
 ];

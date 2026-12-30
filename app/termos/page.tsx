@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { LegalPage } from "@/components/legal/legal-page";
 
-export const metadata: Metadata = { title: "Termos de Uso", alternates: { canonical: "/termos" } };
+export const metadata: Metadata = { title: "Termos de Uso", description: "Regras de uso da Jantix: conta e acesso, plano de R$ 120 por mês, teste grátis de 14 dias, cobrança e cancelamento.", alternates: { canonical: "/termos" } };
 
 /** AS-02b. Texto preliminar: passar por revisão jurídica antes do lançamento (ver jantix.docs/alteracoes/11). */
 export default function TermosPage() {

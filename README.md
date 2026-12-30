@@ -18,7 +18,7 @@ para o hub das telas (`/v1/hubs/operation`).
 
 ```bash
 docker build -t jantix-web \
-  --build-arg NEXT_PUBLIC_SITE_URL=https://jantix.com.br \
+  --build-arg NEXT_PUBLIC_SITE_URL=https://www.jantix.com.br \
   --build-arg NEXT_PUBLIC_HUB_URL=https://<api>/v1/hubs/operation \
   --build-arg API_URL=https://<api>/v1 .
 docker run -p 3000:3000 -e API_URL=https://<api>/v1 jantix-web   # o BFF lê API_URL em runtime
@@ -28,7 +28,7 @@ A imagem roda como usuário não-root na porta 3000. `NEXT_PUBLIC_*` e `API_URL`
 
 ## Variáveis
 
-- `NEXT_PUBLIC_SITE_URL`: URL canônica (metadata, sitemap, robots).
+- `NEXT_PUBLIC_SITE_URL`: URL canônica (metadata, sitemap, robots; ver `lib/site.ts`). Fora de produção, o `robots.txt` bloqueia tudo.
 - `API_URL`: backend terminando em `/v1`. De servidor: proxy `/api/v1` e BFF `/api/auth`.
 - `NEXT_PUBLIC_HUB_URL`: hub SignalR direto na API. Sem ela, as TVs atualizam por polling a cada 5 s.
 - `NEXT_PUBLIC_BILLING_PROVIDER`: `mock` (padrão) mostra o cartão de teste na troca da forma de pagamento.

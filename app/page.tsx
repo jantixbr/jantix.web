@@ -4,20 +4,15 @@ import { Footer } from "@/components/landing/footer";
 import { Header } from "@/components/landing/header";
 import { Hero } from "@/components/landing/hero";
 import { Faq, Features, FinalCta, HowItWorks, Origin, Pains, Pricing } from "@/components/landing/sections";
-import { faq } from "@/lib/landing";
+import { landingJsonLd } from "@/lib/structured-data";
 
-const title = "Jantix — Muito mais que pedidos. Gestão de verdade.";
+const title = "Jantix: sistema para restaurante, espetinho e jantinha";
 const description =
-  "Comandas, churrasqueira, caixa, estoque e financeiro em um só lugar. Gestão simples para jantinhas, restaurantes, marmitarias e delivery. R$ 120 por mês, preço fixo.";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://jantix.com.br";
+  "Sistema de comandas para jantinhas, espetinhos, marmitarias e restaurantes: pedido no celular, caixa, estoque e financeiro. R$ 120/mês, 14 dias grátis.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
   title: { absolute: title },
   description,
-  applicationName: "Jantix",
-  keywords: ["jantinha", "restaurante", "comanda", "churrasqueira", "marmitaria", "delivery", "gestão de restaurante"],
   alternates: { canonical: "/" },
   manifest: "/site.webmanifest",
   openGraph: {
@@ -26,20 +21,13 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Jantix",
     title,
-    description: "Sua cozinha produz. A Jantix organiza.",
-    images: [{ url: "/og-image-1200x630.png", width: 1200, height: 630, alt: "Jantix — Muito mais que pedidos. Gestão de verdade." }],
+    description,
+    images: [{ url: "/og-image-1200x630.png", width: 1200, height: 630, alt: "Jantix, sistema de comandas e gestão para restaurantes" }],
   },
-  twitter: { card: "summary_large_image", title: "Jantix", description, images: ["/og-image-1200x630.png"] },
 };
 
 export const viewport: Viewport = {
   themeColor: "#18181B",
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
 export default function Page() {
@@ -57,7 +45,7 @@ export default function Page() {
         <FinalCta />
       </main>
       <Footer />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: landingJsonLd }} />
     </div>
   );
 }

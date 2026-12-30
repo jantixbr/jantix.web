@@ -93,12 +93,15 @@ export function Hero() {
       {/* Até lg, a coluna de texto vira `contents`: a prévia (order-1) fica entre o título e o texto (order-2). */}
       <Container className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div className="contents lg:flex lg:flex-col lg:items-start lg:gap-6">
-          <Badge className="justify-self-start !whitespace-normal bg-signal-100 px-3 max-sm:px-2.5 max-sm:text-[11px] py-1.5 text-sm text-signal-700">
-            <Icon name="flame" size={16} />
-            Gestão para jantinhas, restaurantes e marmitarias
-          </Badge>
-          <h1 className="font-jx-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.98] tracking-tight text-balance">
-            Muito mais que pedidos. <span className="text-signal-500">Gestão de verdade.</span>
+          {/* A frase de cima faz parte do h1: é ela que diz ao Google o que a Jantix é. */}
+          <h1 className="contents lg:flex lg:flex-col lg:items-start lg:gap-6">
+            <Badge className="justify-self-start !whitespace-normal bg-signal-100 px-3 max-sm:px-2.5 max-sm:text-[11px] py-1.5 text-sm text-signal-700">
+              <Icon name="flame" size={16} />
+              Sistema para jantinhas, espetinhos, restaurantes e marmitarias
+            </Badge>{" "}
+            <span className="block font-jx-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.98] tracking-tight text-balance">
+              Muito mais que pedidos. <span className="text-signal-500">Gestão de verdade.</span>
+            </span>
           </h1>
           <Lead className="order-2 lg:order-none">Comandas, churrasqueira, caixa, estoque e financeiro em um só lugar. Sua cozinha produz. A Jantix organiza.</Lead>
           <div className="order-2 flex flex-wrap gap-3 lg:order-none">

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
+import { siteUrl } from "@/lib/site";
+
 import "./globals.css";
 
 // Fontes da marca, hospedadas no projeto (licença OFL em app/fonts/jantix).
@@ -18,13 +20,18 @@ const baloo = localFont({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://jantix.com.br";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Jantix", template: "%s · Jantix" },
   description: "Sua cozinha produz. A Jantix organiza.",
   applicationName: "Jantix",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Jantix",
+    images: [{ url: "/og-image-1200x630.png", width: 1200, height: 630, alt: "Jantix" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

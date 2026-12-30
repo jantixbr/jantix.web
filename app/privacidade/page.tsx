@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { LegalPage } from "@/components/legal/legal-page";
 
-export const metadata: Metadata = { title: "Política de Privacidade", alternates: { canonical: "/privacidade" } };
+export const metadata: Metadata = { title: "Política de Privacidade", description: "Quais dados a Jantix guarda, para que usa e como exercer os seus direitos pela LGPD.", alternates: { canonical: "/privacidade" } };
 
 /** AS-02b. Texto preliminar: passar por revisão jurídica antes do lançamento (ver jantix.docs/alteracoes/11). */
 export default function PrivacidadePage() {
