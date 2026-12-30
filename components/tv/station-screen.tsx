@@ -72,7 +72,7 @@ function delayOf(minutes: number, queue: StationQueue): Delay {
 }
 
 /**
- * Tela da estação. Churrasqueira (grill): coluna "Colocar na brasa" e cards com "Pronto" (TV-01 a TV-08).
+ * Tela da estação. Churrasqueira (grill): cards por pedido em "Colocar na brasa" (Iniciar) e "Na brasa" (Pronto) (TV-01 a TV-08).
  * Cozinha e outras: três colunas Na fila → Preparando → Pronto (TV-10 a TV-12).
  */
 export function StationScreen({ stationId }: { stationId: string }) {
@@ -137,37 +137,38 @@ export function StationScreen({ stationId }: { stationId: string }) {
   );
 
   if (data.stationKind === "grill") {
-    const pendingComandas = new Set(cards.map((c) => c.comandaNumber)).size;
+    const waiting = cards.filter((c) => c.status === "pending");
+    const onGrill = cards.filter((c) => c.status === "preparing");
+    const waitingComandas = new Set(waiting.map((c) => c.comandaNumber)).size;
+    const areas: { title: string; dot: string; text: string; cards: OrderCard[]; empty: string; action: { label: string; tone: "neutral" | "success"; next: ItemStatus } }[] = [
+      { title: "Colocar na brasa", dot: "bg-gray-600", text: "text-gray-550", cards: waiting, empty: "Nenhum pedido esperando.", action: { label: "Iniciar", tone: "neutral", next: "preparing" } },
+      { title: "Na brasa", dot: "bg-signal-400", text: "text-signal-400", cards: onGrill, empty: "Nada na brasa.", action: { label: "Pronto", tone: "success", next: "ready" } },
+    ];
 
     return (
       <main className="flex min-h-dvh flex-col gap-8 bg-black-800 p-12">
-        {header(`${pendingComandas} ${pendingComandas === 1 ? "comanda" : "comandas"} na fila`)}
-        <div className="grid flex-1 grid-cols-[27.5rem_1fr] gap-8">
-          <section aria-labelledby="brasa">
-            <h2 id="brasa" className="mb-4 text-2xl font-bold uppercase tracking-wide text-signal-400">Colocar na brasa</h2>
-            <ul className="flex flex-col gap-3">
-              {data.totals.map((total) => (
-                <li key={total.productName} className="flex items-center justify-between gap-4 rounded-2xl bg-black-700 px-6 py-5">
-                  <span className="text-3xl font-medium text-white">{total.productName}</span>
-                  <span className="font-display text-5xl text-signal-400">{quantity(total.quantity)}</span>
-                </li>
-              ))}
-              {data.totals.length === 0 && <li className="rounded-2xl bg-black-700 px-6 py-5 text-2xl text-gray-550">Nada na fila</li>}
-            </ul>
-          </section>
-
-          <section aria-label="Pedidos" className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] content-start gap-6">
-            {cards.map((card) => (
-              <TicketCard
-                key={card.orderId}
-                card={card}
-                now={now}
-                queue={data}
-                action={{ label: "Pronto", tone: "success", onClick: () => move.mutate({ orderId: card.orderId, status: "ready" }) }}
-              />
-            ))}
-            {cards.length === 0 && <EmptyColumn text="Sem pedidos na churrasqueira." className="col-span-full" />}
-          </section>
+        {header(`${waitingComandas} ${waitingComandas === 1 ? "comanda" : "comandas"} na fila`)}
+        <div className="grid flex-1 grid-cols-2 gap-8">
+          {areas.map((area) => (
+            <section key={area.title} aria-label={area.title} className="flex flex-col gap-4">
+              <h2 className={cn("flex items-center gap-3 text-2xl font-bold uppercase tracking-wide", area.text)}>
+                <span className={cn("size-3 rounded-full", area.dot)} aria-hidden="true" />
+                {area.title} · {area.cards.length}
+              </h2>
+              <div className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))] content-start gap-6">
+                {area.cards.map((card) => (
+                  <TicketCard
+                    key={card.orderId}
+                    card={card}
+                    now={now}
+                    queue={data}
+                    action={{ label: area.action.label, tone: area.action.tone, onClick: () => move.mutate({ orderId: card.orderId, status: area.action.next }) }}
+                  />
+                ))}
+                {area.cards.length === 0 && <EmptyColumn text={area.empty} className="col-span-full" />}
+              </div>
+            </section>
+          ))}
         </div>
       </main>
     );

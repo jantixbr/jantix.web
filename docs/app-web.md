@@ -59,7 +59,7 @@ vai para a auditoria. Sem `floor.items.cancel`, pede o PIN de quem tem. Usado na
 
 - `/tv/parear`: digita o código de 6 dígitos gerado em Configurações → Aparelhos (vale 10 min).
 - `/tv`: abre pela sessão do aparelho. TV de estação (`dkind=station`, estação do pareamento):
-  - churrasqueira (`grill`): "Colocar na brasa" com o que falta começar e um card por pedido com "Pronto" (TV-01 a TV-08);
+  - churrasqueira (`grill`): um card por pedido em "Colocar na brasa" (botão "Iniciar") e depois em "Na brasa" (botão "Pronto") (TV-01 a TV-08);
   - cozinha e outras: Na fila → Preparando → Pronto, com "Começar", "Pronto" e "Retirado" (TV-10 a TV-12).
   - O botão move o pedido inteiro, só os itens daquela estação (`POST /floor/orders/{id}/status`).
   - Tempo amarelo na atenção e borda vermelha no atraso, pelos minutos de Configurações (TV-04, EQ-18).
