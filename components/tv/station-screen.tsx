@@ -148,14 +148,14 @@ export function StationScreen({ stationId }: { stationId: string }) {
     return (
       <main className="flex min-h-dvh flex-col gap-8 bg-black-800 p-12">
         {header(`${waitingComandas} ${waitingComandas === 1 ? "comanda" : "comandas"} na fila`)}
-        <div className="grid flex-1 grid-cols-2 gap-8">
+        <div className="grid flex-1 grid-cols-[24rem_1fr] gap-8">
           {areas.map((area) => (
             <section key={area.title} aria-label={area.title} className="flex flex-col gap-4">
               <h2 className={cn("flex items-center gap-3 text-2xl font-bold uppercase tracking-wide", area.text)}>
                 <span className={cn("size-3 rounded-full", area.dot)} aria-hidden="true" />
                 {area.title} · {area.cards.length}
               </h2>
-              <div className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))] content-start gap-6">
+              <div className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] content-start gap-6">
                 {area.cards.map((card) => (
                   <TicketCard
                     key={card.orderId}
